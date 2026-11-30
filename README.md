@@ -8,6 +8,7 @@ Carnet de suivi des séances d'EPS intégré à Mes Apps EPS (identifiant d'appl
 - Bilan « Parcours par champ d'apprentissage » : séances pratiquées par élève et par CA, CA non programmés signalés.
 - Séances à venir repliées et grisées ; séance annulable avec motif ; bilan filtrable par période.
 - Colonne « 🧩 Grille CompEval » : grilles d'évaluation par compétences lues dans CompEval (clé `compeval_v1` du navigateur, même adresse vinztoc.github.io) ou importées (.json exporté par CompEval). La grille est copiée dans la colonne ; évaluation élève par élève, note calculée comme dans CompEval.
+- Colonne « 🏆 Tournoi CreaTournoi » : résultats d'un tournoi CreaTournoi (clé `creatournoi_resultats_v1`, même adresse vinztoc.github.io) — 4 cases par élève (joués, gagnés, arbitrés, classement selon la formule Ch / P / Pf / Ed), détail des matchs au clic, mise à jour automatique, colonne informative hors moyennes. Ajout depuis SuiviProf (＋ colonne) ou depuis CreaTournoi (Classement → Envoyer dans SuiviProf).
 - Enregistrement dans Mes Apps EPS en mode « lignes » (une ligne par élève et par séance : Date, Cycle, Séance, Appel, Tenue, Infirmerie, Dispense, Comportement, Équipe, Mesures, Observations).
 
 Dépôt : `VinzToc/SuiviProf_EPS`, publié sur https://vinztoc.github.io/SuiviProf_EPS/ (GitHub Pages).

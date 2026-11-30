@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.15.0",
+  "date": "2026-11-30",
+  "titre": "Colonne « Tournoi » (CreaTournoi)",
+  "items": [
+   "Nouvelle colonne « 🏆 Tournoi CreaTournoi » : pour chaque élève, 4 cases (matchs joués, gagnés, arbitrés) et son classement, qui dépend de la formule du tournoi (Ch championnat, P poules seules, Pf poules + phase finale, Ed élimination directe).",
+   "Ajout depuis SuiviProf (＋ colonne → Tournoi CreaTournoi) ou depuis CreaTournoi (onglet Classement → Envoyer dans SuiviProf).",
+   "La colonne se met à jour toute seule quand le tournoi change dans CreaTournoi ; un appui sur la cellule affiche le détail des matchs de l'élève.",
+   "Colonne informative : elle n'entre pas dans les moyennes."
+  ]
+ },
+ {
   "v": "0.14.2",
   "date": "2026-11-30",
   "items": [

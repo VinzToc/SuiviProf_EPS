@@ -219,7 +219,7 @@ const TYPES={
  grille:{l:'Grille CompEval',i:'🧩',cat:'Évaluation',k:'grid'},
   tournoi:{l:'Tournoi CreaTournoi',n:'Tournoi',i:'🏆',cat:'Observation',k:'tour'}};
 const CATS=['Assiduité','Tenue','Infirmerie','Dispense','Comportement','Organisation','Performance','Évaluation','Observation'];
-const OPS={somme:'Somme',moyenne:'Moyenne',min:'Minimum',max:'Maximum',diff:'Progression (2ᵉ − 1ʳᵉ)',vitesse:'Vitesse km/h (distance m ÷ temps)',libre:'Formule libre'};
+const OPS={somme:'Somme',moyenne:'Moyenne',min:'Minimum',max:'Maximum',diff:'Progression (2ᵉ − 1ʳᵉ)',vitesse:'Vitesse (distance m ÷ temps) en km/h ou m/s',libre:'Formule libre'};
 const NUMK=['temps','num','calc','grid'],MARK=['appel','tenue','dispense','infirmerie','comportement'];
 /* Champs d'apprentissage (programmes d'EPS ; CA5 au lycée) */
 const CAS={CA1:'Réaliser une performance motrice maximale mesurable à une échéance donnée',CA2:'Adapter ses déplacements à des environnements variés',CA3:'Réaliser une prestation corporelle destinée à être vue et appréciée',CA4:'Conduire et maîtriser un affrontement collectif ou interindividuel',CA5:'Réaliser et orienter son activité physique pour développer ses ressources et s\'entretenir'};
@@ -368,7 +368,7 @@ function calc(c,col,eid,d=0){if(d>8)return null;const o=col.o,cols=allCols(c);
   if(!/^[\d.+\-*/()\s,eE]*$/.test(ex.replace(F,'')))return null;
   try{v=Function('M','"use strict";return('+ex.replace(F,'M.$1')+')')(Math)}catch(e){return null}}
  else{const xs=(o.refs||[]).map(get),ok=xs.filter(x=>x!=null);
-  if(o.op==='diff'||o.op==='vitesse'){if(xs.length<2||xs[0]==null||xs[1]==null)return null;v=o.op==='diff'?xs[1]-xs[0]:(xs[1]?xs[0]/xs[1]*3.6:null)}
+  if(o.op==='diff'||o.op==='vitesse'){if(xs.length<2||xs[0]==null||xs[1]==null)return null;v=o.op==='diff'?xs[1]-xs[0]:(xs[1]?xs[0]/xs[1]*(o.vu==='ms'?1:3.6):null)}
   else{if(!ok.length)return null;v=o.op==='somme'?ok.reduce((a,b)=>a+b,0):o.op==='moyenne'?ok.reduce((a,b)=>a+b,0)/ok.length:o.op==='min'?Math.min(...ok):Math.max(...ok)}}
  return typeof v==='number'&&isFinite(v)?v:null}
 const bestDir=col=>col.o.best||(col.type==='temps'?'min':'max');
@@ -641,7 +641,7 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';
   if(type==='equipe')return `<label>Équipes proposées (séparées par des virgules)<input name="liste" value="${esc(o.liste||'A,B,C,D')}"></label>`;
   if(type==='distance'||type==='nombre')return `<label>Unité<input name="unite" value="${esc(o.unite??t.u)}" placeholder="m, pts, rép…"></label>${type==='nombre'?`<label>Sur (facultatif, ex : 20 pour une note)<input name="max" inputmode="decimal" value="${esc(o.max||'')}"></label><label>Coefficient dans la moyenne (si « Sur » est renseigné)<input name="coef" inputmode="decimal" value="${esc(o.coef??1)}"></label>`:''}<label>Meilleure valeur<select name="best"><option value="max">la plus grande</option><option value="min" ${o.best==='min'?'selected':''}>la plus petite</option></select></label>`;
   if(type==='temps')return `<p class="help">Saisie libre : 1:23.4 · 1'23"4 · 83,4 (secondes). Le plus petit temps est retenu comme meilleur.</p><label>Meilleure valeur<select name="best"><option value="min">le plus petit temps</option><option value="max" ${o.best==='max'?'selected':''}>le plus grand temps (gainage…)</option></select></label>`;
-  if(type==='calcul'){const R=others();return `<label>Opération<select name="op">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${o.op===k?'selected':''}>${v}</option>`).join('')}</select></label>
+  if(type==='calcul'){const R=others();return `<label>Opération<select name="op">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${o.op===k?'selected':''}>${v}</option>`).join('')}</select></label><label id="vuw">Unité de vitesse<select name="vu"><option value="kmh">km/h (kilomètres par heure)</option><option value="ms" ${o.vu==='ms'?'selected':''}>m/s (mètres par seconde)</option></select><span class="help">Cochez la colonne distance (m) puis la colonne temps, dans cet ordre.</span></label>
    <div id="rf"><label>Colonnes utilisées <span class="help">(dans l'ordre de sélection pour progression et vitesse)</span></label><div class="refs">${R.length?R.map(x=>`<label class="chk"><input type="checkbox" name="ref" value="${x.col.code}" ${(o.refs||[]).includes(x.col.code)?'checked':''}> <span class="code">${x.col.code}</span> S${x.si+1} · ${esc(frD(x.s.date))} · ${T(x.col).i} ${esc(x.col.nom)}</label>`).join(''):'<p class="help">Aucune colonne numérique dans ce cycle pour l\'instant.</p>'}</div></div>
    <div id="fl"><label>Formule<input name="f" value="${esc(o.f||'')}" placeholder="ex : c6/100  ou  (c3+c4)/2"></label><p class="help">Utilisez les codes des colonnes du cycle (${R.map(x=>x.col.code).join(', ')||'aucune'}) et + − * / ( ) min max round abs sqrt pow. Décimales avec un point.</p></div>
    <label>Unité du résultat<input name="unite" value="${esc(o.unite||'')}" placeholder="km/h, pts… ou « temps » pour afficher en m:ss"></label><label>Décimales<input name="dec" type="number" min="0" max="4" value="${o.dec??2}"></label>
@@ -673,13 +673,13 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';
    const im=m.querySelector('#gimp');im&&(im.onchange=async ev=>{const fl=ev.target.files[0];if(!fl)return;try{const o=JSON.parse(await fl.text());const arr=(Array.isArray(o)?o:[o.grille||o]).filter(gOk).map(g=>Object.assign({},g,{id:'imp-'+uid(),src:'import'}));
     if(!arr.length)throw new Error('ce fichier ne contient pas de grille CompEval');CE_IMP.push(...arr);CE_SEL=arr[0].id;draw()}catch(x){m.querySelector('#gprev').innerHTML='<b style="color:var(--ko)">❌ '+esc(x.message)+'</b>'}})}
   if(type==='tournoi'){const fm=m.querySelector('#f');if(fm.tsel){const pv=()=>{const tr=ctList()[+fm.tsel.value];if(!tr)return;const n=Object.keys(ctMap(tr,pupils())).length;m.querySelector('#tprev').textContent=`${tr.sport||''} · ${(tr.rows||[]).length} participant(s) · ${n} élève(s) de ${S.classe} reconnu(s)`;if(!col)fm.nom.value=`${tr.fmt||'T'} · ${tr.nom}`};fm.tsel.onchange=pv;pv()}}
-   const f=m.querySelector('#f'),tog=()=>{if(f.op){m.querySelector('#fl').hidden=f.op.value!=='libre';m.querySelector('#rf').hidden=f.op.value==='libre'}};
+   const f=m.querySelector('#f'),SPU={kmh:'km/h',ms:'m/s'},spd=()=>{if(f.op&&f.vu&&f.op.value==='vitesse'&&f.unite&&['','km/h','m/s'].includes(f.unite.value.trim()))f.unite.value=SPU[f.vu.value]},tog=()=>{if(f.op){m.querySelector('#fl').hidden=f.op.value!=='libre';m.querySelector('#rf').hidden=f.op.value==='libre';const w=m.querySelector('#vuw');if(w)w.hidden=f.op.value!=='vitesse';spd()}};if(f.vu)f.vu.onchange=spd;
   if(f.op){f.op.onchange=tog;tog()}
   const order=[];m.querySelectorAll('[name=ref]').forEach(x=>{if(x.checked)order.push(x.value);x.onchange=()=>{const i=order.indexOf(x.value);if(x.checked&&i<0)order.push(x.value);if(!x.checked&&i>=0)order.splice(i,1)}});
   f.onsubmit=ev=>{ev.preventDefault();let gg=null;if(type==='grille'){gg=colGL[+(f.gsel&&f.gsel.value)];if(!gg){m.querySelector('#gprev').innerHTML='<b style="color:var(--ko)">Choisissez ou importez une grille.</b>';return}}
    let tr=null;if(type==='tournoi'){tr=f.tsel&&ctList()[+f.tsel.value];if(!tr)return}
     const t=col||newCol(c,type);t.nom=f.nom.value.trim();if(tr)ctFill(c,t,tr,pupils());if(gg&&gg.id!=='__cur'){t.o.g=gClean(gg);t.o.gid=gg.id}CE_SEL=null;t.cat=f.cat.value;const o=t.o;
-   ['liste','unite','max','best','op','f'].forEach(k=>{if(f[k])o[k]=f[k].value.trim()});if(f.coef)o.coef=f.coef.value.trim()===''?1:gN(f.coef.value);if(f.dec)o.dec=+f.dec.value||0;
+   ['liste','unite','max','best','op','f','vu'].forEach(k=>{if(f[k])o[k]=f[k].value.trim()});if(f.coef)o.coef=f.coef.value.trim()===''?1:gN(f.coef.value);if(f.dec)o.dec=+f.dec.value||0;
    if(type==='calcul'){const sel=[...m.querySelectorAll('[name=ref]:checked')].map(x=>x.value);o.refs=[...order.filter(x=>sel.includes(x)),...sel.filter(x=>!order.includes(x))]}
    if(!col){s.cols.push(t);s.fold=false}save();close();render()};
   if(col){const mv=d=>{const i=s.cols.indexOf(col),j=i+d;if(j<0||j>=s.cols.length)return;[s.cols[i],s.cols[j]]=[s.cols[j],s.cols[i]];save();render()};

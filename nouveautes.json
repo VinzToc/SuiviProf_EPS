@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.15.1",
+  "date": "2026-11-30",
+  "titre": "Vitesse en km/h ou m/s",
+  "items": [
+   "Colonne 🧮 Calcul → opération « Vitesse » : choix de l'unité, km/h ou m/s (distance en mètres ÷ temps). L'unité affichée se règle toute seule."
+  ]
+ },
+ {
   "v": "0.15.0",
   "date": "2026-11-30",
   "titre": "Colonne « Tournoi » (CreaTournoi)",

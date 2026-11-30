@@ -1,5 +1,5 @@
 # SuiviProf EPS (v0.9.0)
-Carnet de suivi des séances d'EPS intégré à Mes Apps EPS (identifiant d'application : `suiviprof`).
+Carnet de suivi des séances d'EPS intégré à MesAppsEPS Prof (identifiant d'application : `suiviprof`).
 - Une classe = un classeur ; un onglet par cycle + un onglet Bilan automatique.
 - Une séance = un groupe de colonnes daté. Par défaut : Appel, Tenue, Dispense, Infirmerie, Comportement (même largeur), puis les colonnes ajoutées (équipe, temps, distance, nombre/note, calcul, texte).
 - Page 📅 Organisation : année scolaire et zone (calendrier officiel 2026-2027 intégré, mise à jour en ligne depuis data.education.gouv.fr), jours fériés calculés (option Alsace-Moselle), périodes interruptives par classe, trimestres/semestres, semaines A/B avec bascules.
@@ -9,7 +9,7 @@ Carnet de suivi des séances d'EPS intégré à Mes Apps EPS (identifiant d'appl
 - Séances à venir repliées et grisées ; séance annulable avec motif ; bilan filtrable par période.
 - Colonne « 🧩 Grille CompEval » : grilles d'évaluation par compétences lues dans CompEval (clé `compeval_v1` du navigateur, même adresse vinztoc.github.io) ou importées (.json exporté par CompEval). La grille est copiée dans la colonne ; évaluation élève par élève, note calculée comme dans CompEval.
 - Colonne « 🏆 Tournoi CreaTournoi » : résultats d'un tournoi CreaTournoi (clé `creatournoi_resultats_v1`, même adresse vinztoc.github.io) — 4 cases par élève (joués, gagnés, arbitrés, classement selon la formule Ch / P / Pf / Ed), détail des matchs au clic, mise à jour automatique, colonne informative hors moyennes. Ajout depuis SuiviProf (＋ colonne) ou depuis CreaTournoi (Classement → Envoyer dans SuiviProf).
-- Enregistrement dans Mes Apps EPS en mode « lignes » (une ligne par élève et par séance : Date, Cycle, Séance, Appel, Tenue, Infirmerie, Dispense, Comportement, Équipe, Mesures, Observations).
+- Enregistrement dans MesAppsEPS Prof en mode « lignes » (une ligne par élève et par séance : Date, Cycle, Séance, Appel, Tenue, Infirmerie, Dispense, Comportement, Équipe, Mesures, Observations).
 
 Dépôt : `VinzToc/SuiviProf_EPS`, publié sur https://vinztoc.github.io/SuiviProf_EPS/ (GitHub Pages).
 Ajouter la ligne de `apps.json-ligne.txt` dans `apps.json` du portail.

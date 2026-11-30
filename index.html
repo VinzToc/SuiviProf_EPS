@@ -11,7 +11,7 @@
 /* VOICE  : carnet de terrain du prof d'EPS, sobre et rapide à remplir au bord du terrain
    IDEA   : le cahier de notes à colonnes, une double page par séance, un intercalaire par cycle
    PICTURE: la grille elle-même, en tête d'écran
-   COLOUR / TYPE : charte Mes Apps EPS (nuit bleue, orange / bleu), system-ui
+   COLOUR / TYPE : charte MesAppsEPS Prof (nuit bleue, orange / bleu), system-ui
    LAYOUT : barre de classe, onglets de cycles, grille à colonnes figées (élève, classe) */
 :root{--bg:#071b2f;--tx:#eef3ff;--mut:rgba(238,243,255,.62);--glass:rgba(255,255,255,.07);--bd:rgba(255,255,255,.15);--c1:#2ed3a0;--c2:#2f9bff;--c3:#9cf2c9;--ok:#6ff0a0;--ko:#ff8f8f;--cell:#0c2236;--cell2:#0f2a42;--head:#0a1e31;--w0:190px;--w1:76px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -169,11 +169,11 @@ header .ttl p{margin:4px 0 0;font-size:.7rem;font-weight:600;letter-spacing:.1em
 </head>
 <body>
 <header>
- <img src="icons/icon-192.png" alt="" class="lg"><div class="ttl"><h1>SuiviProf <span class="tm">EPS</span></h1><p>Carnet de suivi des séances · Mes Apps EPS</p></div>
+ <img src="icons/icon-192.png" alt="" class="lg"><div class="ttl"><h1>SuiviProf <span class="tm">EPS</span></h1><p>Carnet de suivi des séances · MesAppsEPS Prof</p></div>
  <select id="cls" aria-label="Classe" hidden></select>
  <span class="sp"></span>
  <span class="msg" id="st"></span>
- <button class="btn b" id="bSync" hidden title="Enregistrer les saisies dans la base Mes Apps EPS">💾 <span class="hide-s">Mes Apps EPS</span></button>
+ <button class="btn b" id="bSync" hidden title="Enregistrer les saisies dans la base MesAppsEPS Prof">💾 <span class="hide-s">MesAppsEPS Prof</span></button>
  <button class="btn r" id="bBak" title="Sauvegarder le carnet (cycles, séances, saisies et grilles CompEval) dans un fichier .json">📒 <span class="hide-s">Sauvegarder le carnet</span></button>
  <button class="btn r" id="bXls" hidden title="Exporter la feuille SuiviProf de la classe (.xlsx)">⬇ <span class="hide-s">.xlsx</span></button>
 </header>
@@ -396,7 +396,7 @@ function render(){const cl=allCls(),has=E.length>0,V=S.view==='org'||S.view==='b
  document.querySelectorAll('#bnav [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===V));
  $('#cls').hidden=!has||V==='org';$('#bSync').hidden=$('#bXls').hidden=!has||V==='org';$('#tabs').hidden=!has||V!=='carnet';
  if(V==='org')return renderOrg();
- if(!has){$('#view').innerHTML=`<div class="empty"><b>Aucune liste d'élèves sur cet appareil</b>Importez directement l'export Pronote de vos classes (.csv, plusieurs fichiers possibles),<br>ou ouvrez SuiviProf EPS depuis le portail Mes Apps EPS : la liste y est partagée automatiquement.<div class="bar" style="justify-content:center;margin-top:16px"><button class="btn" data-g="list">📂 Importer une liste Pronote (.csv)</button><button class="btn r" data-g="demo">🧪 Essayer avec une classe exemple</button></div></div>`;return}
+ if(!has){$('#view').innerHTML=`<div class="empty"><b>Aucune liste d'élèves sur cet appareil</b>Importez directement l'export Pronote de vos classes (.csv, plusieurs fichiers possibles),<br>ou ouvrez SuiviProf EPS depuis le portail MesAppsEPS Prof : la liste y est partagée automatiquement.<div class="bar" style="justify-content:center;margin-top:16px"><button class="btn" data-g="list">📂 Importer une liste Pronote (.csv)</button><button class="btn r" data-g="demo">🧪 Essayer avec une classe exemple</button></div></div>`;return}
  if(!cl.includes(S.classe))S.classe=cl[0];
  {const G=grpCls(),opt=c=>`<option value="${esc(c)}" ${c===S.classe?'selected':''}>${esc(c)}</option>`;
   $('#cls').innerHTML=G.length?`<optgroup label="Classes">${cl.filter(c=>!G.includes(c)).map(opt).join('')}</optgroup><optgroup label="Groupes d'enseignement">${G.map(opt).join('')}</optgroup>`:cl.map(opt).join('')}
@@ -565,7 +565,7 @@ function seanceModal(s){const c=cy(),prev=c.seances.filter(x=>x.date<=today()&&x
  s&&confirmBtn(m.querySelector('#del'),()=>{c.seances=c.seances.filter(x=>x!==s);save();close();render()})})}
 
 /* ───── Évaluation saisie dans une colonne « Grille CompEval » → recopiée dans CompEval (même adresse, même navigateur), à la date de la séance.
-   La grille est ajoutée à CompEval si elle n'y est pas. CompEval enregistre ensuite la ligne dans Mes Apps EPS (liste « pendEPS »). */
+   La grille est ajoutée à CompEval si elle n'y est pas. CompEval enregistre ensuite la ligne dans MesAppsEPS Prof (liste « pendEPS »). */
 function ceSend(col,date,eid,v){try{const g=col.o&&col.o.g;if(!g||!gOk(g)||!date)return;
  const j=ceRead()||{grids:[],evals:{},cur:{},auto:false};j.grids=Array.isArray(j.grids)?j.grids:[];j.evals=j.evals||{};
  if(!col.o.gid){col.o.gid='sp-'+uid();save()}const gid=col.o.gid;let G=j.grids.find(x=>x.id===gid);
@@ -580,7 +580,7 @@ function ceSend(col,date,eid,v){try{const g=col.o&&col.o.g;if(!g||!gOk(g)||!date
 
 /* ───── Barème d'une grille CompEval, modifiable depuis SuiviProf ─────
    Le nouveau barème s'applique à toutes les colonnes du carnet qui utilisent cette grille (notes recalculées)
-   et à la grille de CompEval (même navigateur), qui réenregistre ensuite ses notes dans Mes Apps EPS. */
+   et à la grille de CompEval (même navigateur), qui réenregistre ensuite ses notes dans MesAppsEPS Prof. */
 const nb2=v=>(Math.round(gN(v)*100)/100).toLocaleString('fr-FR');
 function barModal(sea,col){const d=gClean(col.o.g);d.items.forEach(it=>{it.p=d.niveaux.map((n,j)=>(it.p||[])[j]??n.pts??0)});
  const draw=()=>{const pct=d.mode==='pct',tot=d.items.reduce((a,it)=>a+gMaxIt(d,it),0);
@@ -608,7 +608,7 @@ function barApply(col,d){const B=g=>{g.mode=d.mode;g.sur=d.sur;g.arrondi=d.arron
   g.niveaux.forEach((n,j)=>{if(d.niveaux[j])n.pct=d.niveaux[j].pct});
   g.items.forEach((it,i)=>{const x=d.items[i];if(!x)return;it.pts=x.pts;it.p=g.niveaux.map((_,j)=>x.p[j]??0)})};
  const gid=col.o.gid;let ce=false;
- // 1) CompEval : même grille (même identifiant) → barème mis à jour + notes à réenregistrer dans Mes Apps EPS
+ // 1) CompEval : même grille (même identifiant) → barème mis à jour + notes à réenregistrer dans MesAppsEPS Prof
  const j=gid?ceRead():null;if(j&&Array.isArray(j.grids)){const G=j.grids.find(x=>x.id===gid);
   if(G&&G.items.length===d.items.length&&G.niveaux.length===d.niveaux.length){B(G);ce=true;
    const P=j.pendEPS=Array.isArray(j.pendEPS)?j.pendEPS:[];for(const[date,o]of Object.entries((j.evals||{})[gid]||{}))for(const eid of Object.keys(o))if(!P.some(p=>p.gid===gid&&p.date===date&&p.eid===eid))P.push({gid,date,eid});
@@ -647,11 +647,11 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';
    <label>Unité du résultat<input name="unite" value="${esc(o.unite||'')}" placeholder="km/h, pts… ou « temps » pour afficher en m:ss"></label><label>Décimales<input name="dec" type="number" min="0" max="4" value="${o.dec??2}"></label>
    <label>Meilleure valeur<select name="best"><option value="max">la plus grande</option><option value="min" ${o.best==='min'?'selected':''}>la plus petite</option></select></label>`}
   if(type==='grille'){const GL=colGL;return `<label>Grille d'évaluation<select name="gsel">${GL.map((g,i)=>`<option value="${i}" ${g.id===CE_SEL?'selected':''}>${esc(g.lab||g.nom)}</option>`).join('')}</select></label><div id="gprev" class="help"></div>
-   <p class="help">${ceGrids().some(g=>g.src==='CompEval')?'Grilles lues dans CompEval sur cet appareil.':'Aucune grille CompEval trouvée sur cet appareil : ouvrez SuiviProf et CompEval depuis Mes Apps EPS (même adresse), ou importez une grille exportée depuis CompEval (.json).'} La grille est copiée dans la colonne : modifier ou supprimer la grille dans CompEval ne change pas les évaluations déjà faites.</p>
+   <p class="help">${ceGrids().some(g=>g.src==='CompEval')?'Grilles lues dans CompEval sur cet appareil.':'Aucune grille CompEval trouvée sur cet appareil : ouvrez SuiviProf et CompEval depuis MesAppsEPS Prof (même adresse), ou importez une grille exportée depuis CompEval (.json).'} La grille est copiée dans la colonne : modifier ou supprimer la grille dans CompEval ne change pas les évaluations déjà faites.</p>
    <label>Coefficient dans la moyenne<input name="coef" inputmode="decimal" value="${esc(o.coef??1)}"></label>
    <label class="btn r s" style="display:inline-block">📂 Importer une grille (.json)<input type="file" accept=".json,application/json" hidden id="gimp"></label>`}
   if(type==='tournoi'){const L=ctList();return L.length?`<label>Tournoi CreaTournoi<select name="tsel">${L.map((x,i)=>`<option value="${i}" ${col&&col.o.tid===x.tid?'selected':''}>${esc((x.date?frD(x.date)+' · ':'')+x.nom+' ('+(x.fmt||'')+')')}</option>`).join('')}</select></label><div id="tprev" class="help"></div>
-    <p class="help">Colonne informative (non comptée dans les moyennes) : matchs joués, gagnés, arbitrés et classement de chaque élève. Le classement dépend de la formule : Ch championnat (classement général), P poules seules (classement dans la poule), Pf poules + phase finale (place finale), Ed élimination directe (tour atteint). Elle se met à jour toute seule quand le tournoi change dans CreaTournoi.</p>`:`<p class="help">Aucun tournoi CreaTournoi trouvé sur cet appareil : ouvrez CreaTournoi depuis Mes Apps EPS (même adresse vinztoc.github.io), créez le tournoi, puis revenez ici. Vous pouvez aussi l'envoyer depuis CreaTournoi (onglet Classement → Envoyer dans SuiviProf).</p>`}
+    <p class="help">Colonne informative (non comptée dans les moyennes) : matchs joués, gagnés, arbitrés et classement de chaque élève. Le classement dépend de la formule : Ch championnat (classement général), P poules seules (classement dans la poule), Pf poules + phase finale (place finale), Ed élimination directe (tour atteint). Elle se met à jour toute seule quand le tournoi change dans CreaTournoi.</p>`:`<p class="help">Aucun tournoi CreaTournoi trouvé sur cet appareil : ouvrez CreaTournoi depuis MesAppsEPS Prof (même adresse vinztoc.github.io), créez le tournoi, puis revenez ici. Vous pouvez aussi l'envoyer depuis CreaTournoi (onglet Classement → Envoyer dans SuiviProf).</p>`}
    if(type==='dispense')return `<p class="help">Les périodes de dispense saisies (bouton 🩺 Dispenses) s'affichent automatiquement en pointillés ; un appui force une autre valeur.</p>`;
   return ''};
  let colGL=[];
@@ -699,11 +699,11 @@ function dispModal(){const K=C(),L=pupils(),nm=id=>{const e=E.find(x=>x.id===id)
  m.querySelector('#f').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));K.disp.push(d);save();render();dispModal()}})}
 
 function setModal(){modal(`<h3>⚙️ Réglages</h3>
- <div class="card"><h3>Liste des élèves</h3><p class="help">${E.length} élève(s) dans la base locale. Importez l'export Pronote de vos classes (.csv, plusieurs fichiers à la fois si besoin) ou un fichier .xlsx de Mes Apps EPS ; un nouvel import met les élèves à jour sans créer de doublons. Depuis le portail Mes Apps EPS, la liste est déjà partagée.</p><div class="bar"><button class="btn b" data-g="list">📂 Importer une liste Pronote (.csv)</button><button class="btn r" data-g="demo">🧪 Classe exemple</button></div></div>
+ <div class="card"><h3>Liste des élèves</h3><p class="help">${E.length} élève(s) dans la base locale. Importez l'export Pronote de vos classes (.csv, plusieurs fichiers à la fois si besoin) ou un fichier .xlsx de MesAppsEPS Prof ; un nouvel import met les élèves à jour sans créer de doublons. Depuis le portail MesAppsEPS Prof, la liste est déjà partagée.</p><div class="bar"><button class="btn b" data-g="list">📂 Importer une liste Pronote (.csv)</button><button class="btn r" data-g="demo">🧪 Classe exemple</button></div></div>
  <div class="card"><h3>Sauvegarde du carnet</h3><p class="help">Le carnet (structure des cycles, séances, colonnes et saisies) est conservé sur cet appareil. La sauvegarde .json (également accessible par le bouton « 📒 » en haut de page) contient le carnet <b>et les grilles / évaluations CompEval</b> : elle permet de le transférer sur un autre appareil.</p><div class="bar"><button class="btn r" data-g="json">⬇ Sauvegarder (.json)</button><button class="btn r" data-g="rjson">⬆ Restaurer</button></div><p class="msg" id="sm"></p></div>
  <div class="bar"><span class="sp"></span><button class="btn r" data-m="close">Fermer</button></div>`)}
 
-/* ───── Lien avec Mes Apps EPS ───── */
+/* ───── Lien avec MesAppsEPS Prof ───── */
 function lignes(eid,classe){const K=S.classes[classe];if(!K)return[];const out=[];
  for(const c of K.cycles)for(const s of c.seances){if(s.annulee)continue;const o={Date:s.date,Cycle:c.nom,CA:c.ca||'','Séance':s.titre||''},mes=[],obs=[];
   for(const col of s.cols){const v=txt(c,s,col,eid);if(!v)continue;
@@ -742,7 +742,7 @@ function restaurerCarnet(j){const c=j&&j.format==='SuiviProf-sauvegarde'?j.carne
  save();return msg}
 async function sync(quiet){const st=$('#st');try{let n=0;
   for(const e of E){const cs=carnetsOf(e).filter(c=>S.classes[c]);if(!cs.length)continue;const l=cs.flatMap(c=>lignes(e.id,c).map(o=>cs.length>1||c!==e.classe?Object.assign({Carnet:c},o):o));const had=e.ext&&e.ext[APP];if(!l.length&&!had)continue;await EPS.setExt(APP,e.id,{lignes:l});n+=l.length}
-  st.style.color='var(--ok)';st.textContent=quiet?'✓ enregistré':`✅ ${n} ligne(s) enregistrée(s) dans Mes Apps EPS`;E=await EPS.all();return true}
+  st.style.color='var(--ok)';st.textContent=quiet?'✓ enregistré':`✅ ${n} ligne(s) enregistrée(s) dans MesAppsEPS Prof`;E=await EPS.all();return true}
  catch(x){st.style.color='var(--ko)';st.textContent='❌ '+(x.message||x);return false}}
 async function exportX(){if(!await sync())return;const st=$('#st');
  try{const b=await EPS.exportXLSX({ids:pupils().map(e=>e.id),apps:[APP]});EPS.downloadXLSX(b,`SuiviProf_${S.classe.replace(/[^\w-]+/g,'_')}_${today()}.xlsx`);st.textContent='⬇ Export lancé'}
@@ -931,7 +931,7 @@ function choixGroupe(a){return new Promise(ok=>{modal(`<h3>👥 Groupe d'enseign
   PEND=ok;const fin=v=>{PEND=null;close();ok(v)};
   m.querySelector('#gro').onclick=()=>{const v=m.querySelector('#grn').value.trim();if(!v){m.querySelector('#grn').focus();return}fin({groupe:v})};
   m.querySelector('#grc').onclick=()=>fin({});m.querySelector('#gra').onclick=()=>fin(null)})})}
-/* Import direct d'une ou plusieurs listes Pronote (.csv) ou Mes Apps EPS (.xlsx) : utilisable sans le portail */
+/* Import direct d'une ou plusieurs listes Pronote (.csv) ou MesAppsEPS Prof (.xlsx) : utilisable sans le portail */
 $('#fList').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;let add=0,upd=0;const err=[];
  for(const f of fs){let opt={};if(!/\.xlsx$/i.test(f.name)){try{const a=await EPS.analyserCSV(f);if(a.classes.length>1){opt=await choixGroupe(a);if(opt===null){err.push(f.name+' : import annulé');continue}}}catch(x){}}
   try{const r=await EPS.importFile(f,opt);add+=r.add??0;upd+=r.upd??0}catch(x){err.push(f.name+' : '+x.message)}}

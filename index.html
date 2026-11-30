@@ -194,6 +194,7 @@ header .ttl p{margin:4px 0 0;font-size:.7rem;font-weight:600;letter-spacing:.1em
 <input type="file" id="fProg" accept=".json,application/json" hidden>
 <script src="version.js"></script>
 <script src="eps-core.js"></script>
+<script src="mc-core.js"></script>
 <script>
 {
 const APP='suiviprof',LS='SuiviProfEPS_carnet_v1';
@@ -217,10 +218,11 @@ const TYPES={
  calcul:{l:'Calcul',i:'🧮',cat:'Performance',k:'calc'},
  texte:{l:'Texte / observation',i:'📝',cat:'Observation',k:'text'},
  grille:{l:'Grille CompEval',i:'🧩',cat:'Évaluation',k:'grid'},
-  tournoi:{l:'Tournoi CreaTournoi',n:'Tournoi',i:'🏆',cat:'Observation',k:'tour'}};
+  tournoi:{l:'Tournoi CreaTournoi',n:'Tournoi',i:'🏆',cat:'Observation',k:'tour'},
+ conv:{l:'Conversion MultiConvert',n:'Conversion',i:'🔁',cat:'Performance',k:'conv'}};
 const CATS=['Assiduité','Tenue','Infirmerie','Dispense','Comportement','Organisation','Performance','Évaluation','Observation'];
-const OPS={somme:'Somme',moyenne:'Moyenne',min:'Minimum',max:'Maximum',diff:'Progression (2ᵉ − 1ʳᵉ)',vitesse:'Vitesse (distance m ÷ temps) en km/h ou m/s',libre:'Formule libre'};
-const NUMK=['temps','num','calc','grid'],MARK=['appel','tenue','dispense','infirmerie','comportement'];
+const OPS={somme:'Somme',moyenne:'Moyenne',min:'Minimum',max:'Maximum',diff:'Progression (2ᵉ − 1ʳᵉ)',vitesse:'Vitesse (distance m ÷ temps) en km/h ou m/s',vfixe:'Vitesse sur une distance fixe (colonne temps + distance saisie) en km/h ou m/s',libre:'Formule libre'};
+const NUMK=['temps','num','calc','grid','conv'],MARK=['appel','tenue','dispense','infirmerie','comportement'];
 /* Champs d'apprentissage (programmes d'EPS ; CA5 au lycée) */
 const CAS={CA1:'Réaliser une performance motrice maximale mesurable à une échéance donnée',CA2:'Adapter ses déplacements à des environnements variés',CA3:'Réaliser une prestation corporelle destinée à être vue et appréciée',CA4:'Conduire et maîtriser un affrontement collectif ou interindividuel',CA5:'Réaliser et orienter son activité physique pour développer ses ressources et s\'entretenir'};
 /* Liste des APSA reprise de Gestion AS Pronote (app.js, ACTS), avec le CA proposé par défaut (modifiable pour chaque cycle) */
@@ -234,7 +236,7 @@ let S={v:1,classe:'',classes:{}},E=[];
 try{const j=JSON.parse(localStorage.getItem(LS)||localStorage.getItem('ProfNoteEPS_carnet_v1'));if(j&&j.classes)S=j}catch(e){}
 let syncT;
 /* Carnet modifié par une autre appli de la même adresse (transfert depuis CompEval) dans un autre onglet : on recharge pour ne pas l'écraser */
-window.addEventListener('storage',ev=>{if(ev.key===CT_KEY){if(ctSyncAll()){save();render()}return}if(ev.key!==LS||!ev.newValue)return;try{const j=JSON.parse(ev.newValue);if(j&&j.classes){S=j;FER=WK=null;render()}}catch(e){}});
+window.addEventListener('storage',ev=>{if(ev.key===MC.KEY){render();return}if(ev.key===CT_KEY){if(ctSyncAll()){save();render()}return}if(ev.key!==LS||!ev.newValue)return;try{const j=JSON.parse(ev.newValue);if(j&&j.classes){S=j;FER=WK=null;render()}}catch(e){}});
 function save(){FER=WK=null;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(syncT);syncT=setTimeout(()=>sync(true),2500)}
 const C=()=>S.classes[S.classe]||(S.classes[S.classe]={cycles:[],disp:[],tab:null});
 const cy=()=>C().cycles.find(c=>c.id===C().tab);
@@ -356,10 +358,10 @@ const gHas=v=>v&&((v.c||[]).some(x=>x!=null)||v.com);
 function gTxt(col,v){if(!gHas(v))return'';const g=col.o.g,sc=gScore(g,v);
  const lv=g.items.map((it,i)=>{const j=(v.c||[])[i];return j!=null&&g.niveaux[j]?`${it.nom} : ${g.niveaux[j].nom}`:''}).filter(Boolean);
  return[sc.n?`${fmt(col,sc.note)} (${sc.n}/${sc.tot} compétences)`:'',lv.join(' ; '),v.com||''].filter(Boolean).join(' — ')}
-function fmt(col,v){if(v==null||v==='')return'';if(col.type==='grille')return(Math.round(v*100)/100).toLocaleString('fr-FR')+'/'+gN(col.o.g?.sur||20);if(col.type==='temps'||(col.type==='calcul'&&col.o.unite==='temps'))return fmtT(v);
+function fmt(col,v){if(v==null||v==='')return'';if(col.type==='conv')return col.o.m?MC.fmt(col.o.m,v):'';if(col.type==='grille')return(Math.round(v*100)/100).toLocaleString('fr-FR')+'/'+gN(col.o.g?.sur||20);if(col.type==='temps'||(col.type==='calcul'&&col.o.unite==='temps'))return fmtT(v);
  const d=col.type==='calcul'?(col.o.dec??2):(col.o.dec??2),n=Math.round(v*10**d)/10**d;
  const u=col.type==='calcul'?col.o.unite:col.o.unite;return n.toLocaleString('fr-FR')+(u&&u!=='temps'?' '+u:'')+(col.o.max?' /'+col.o.max:'')}
-function numv(c,col,eid,d=0){if(col.type==='calcul')return calc(c,col,eid,d);if(col.type==='grille'){const v=raw(c,col,eid);return v&&(v.c||[]).some(x=>x!=null)?gScore(col.o.g,v).note:null}const v=raw(c,col,eid);return typeof v==='number'?v:null}
+function numv(c,col,eid,d=0){if(col.type==='calcul')return calc(c,col,eid,d);if(col.type==='conv')return convVal(c,col,eid,d);if(col.type==='grille'){const v=raw(c,col,eid);return v&&(v.c||[]).some(x=>x!=null)?gScore(col.o.g,v).note:null}const v=raw(c,col,eid);return typeof v==='number'?v:null}
 function calc(c,col,eid,d=0){if(d>8)return null;const o=col.o,cols=allCols(c);
  const get=code=>{const r=cols.find(x=>x.col.code===code);return !r||r.col.id===col.id?null:numv(c,r.col,eid,d+1)};
  let v=null;
@@ -368,10 +370,27 @@ function calc(c,col,eid,d=0){if(d>8)return null;const o=col.o,cols=allCols(c);
   if(!/^[\d.+\-*/()\s,eE]*$/.test(ex.replace(F,'')))return null;
   try{v=Function('M','"use strict";return('+ex.replace(F,'M.$1')+')')(Math)}catch(e){return null}}
  else{const xs=(o.refs||[]).map(get),ok=xs.filter(x=>x!=null);
-  if(o.op==='diff'||o.op==='vitesse'){if(xs.length<2||xs[0]==null||xs[1]==null)return null;v=o.op==='diff'?xs[1]-xs[0]:(xs[1]?xs[0]/xs[1]*(o.vu==='ms'?1:3.6):null)}
+  if(o.op==='vfixe'){const t=xs[0],dm=gN(o.dist);if(t==null)return null;v=t>0&&dm>0?dm/t*(o.vu==='ms'?1:3.6):null}
+  else if(o.op==='diff'||o.op==='vitesse'){if(xs.length<2||xs[0]==null||xs[1]==null)return null;v=o.op==='diff'?xs[1]-xs[0]:(xs[1]?xs[0]/xs[1]*(o.vu==='ms'?1:3.6):null)}
   else{if(!ok.length)return null;v=o.op==='somme'?ok.reduce((a,b)=>a+b,0):o.op==='moyenne'?ok.reduce((a,b)=>a+b,0)/ok.length:o.op==='min'?Math.min(...ok):Math.max(...ok)}}
  return typeof v==='number'&&isFinite(v)?v:null}
-const bestDir=col=>col.o.best||(col.type==='temps'?'min':'max');
+const bestDir=col=>col.o.best||(col.type==='temps'||col.type==='conv'&&col.o.m&&MC.out(col.o.m).time?'min':'max');
+/* ───── Colonnes « Conversion » : modèle MultiConvert (moteur commun mc-core.js) copié dans la colonne (col.o.m),
+   appliqué à une colonne source du cycle (col.o.src = code). Barème : note éventuellement comptée dans la moyenne (col.o.moy, coef).
+   Le sexe de l'élève (barèmes filles / garçons) vient du portail MesAppsEPS Prof (champ sexe de la fiche élève). ───── */
+let MC_IMP=[],MC_SEL=null;
+const convSrcV=(c,col,eid,d=0)=>{const r=allCols(c).find(x=>x.col.code===col.o.src);return !r||r.col.id===col.id?null:numv(c,r.col,eid,d+1)};
+function convVal(c,col,eid,d=0){const m=col.o.m;if(!m||d>8)return null;const x=convSrcV(c,col,eid,d);if(x==null)return null;const e=E.find(z=>z.id===eid);return MC.apply(m,x,{sexe:e&&e.sexe})}
+const noSex=(col,eid)=>col.o.m&&col.o.m.kind==='bareme'&&col.o.m.bareme.sexe&&!(E.find(z=>z.id===eid)||{}).sexe;
+function convShow(c,col,eid){const v=convVal(c,col,eid);if(v!=null)return fmt(col,v);return noSex(col,eid)&&convSrcV(c,col,eid)!=null?'⚥ ?':''}
+/* Version plus récente du modèle dans MultiConvert (même navigateur) */
+function convNew(col){if(!col.o.m)return null;const n=MC.list().find(x=>x.id===col.o.m.id);return n&&(n.maj||0)>(col.o.m.maj||0)&&JSON.stringify(n)!==JSON.stringify(MC.clean(col.o.m))?n:null}
+function mcGrab(j,out){if(!j||typeof j!=='object')return out;if(Array.isArray(j)){j.forEach(x=>mcGrab(x,out));return out}
+ if(Array.isArray(j.list))mcGrab(j.list,out);if(j.modele)mcGrab(j.modele,out);if(Array.isArray(j.modeles))mcGrab(j.modeles,out);if(j.kind&&(j.preset||j.bareme))out.push(j);return out}
+/* Modèles importés depuis SuiviProf : ajoutés à la bibliothèque MultiConvert de cet appareil (ou gardés pour la session si l'écriture échoue) */
+function mcImport(L){let st=null;try{st=JSON.parse(localStorage.getItem(MC.KEY)||'null')}catch(e){}st=st&&Array.isArray(st.list)?st:{v:1,list:[]};
+ for(const m of L){const i=st.list.findIndex(x=>x&&x.id===m.id);if(i<0)st.list.push(m);else if((m.maj||0)>(st.list[i].maj||0))st.list[i]=m}st.maj=Date.now();
+ try{localStorage.setItem(MC.KEY,JSON.stringify(st))}catch(e){MC_IMP.push(...L)}}
 
 /* Valeur lisible d'une cellule (bilan, fiche, export) */
 function txt(c,s,col,eid){const t=T(col),v=raw(c,col,eid);
@@ -419,7 +438,7 @@ function renderCycle(){const c=cy(),L=pupils(),v=$('#view');
   +c.seances.map((s,i)=>`<th class="sh sg${s.date>today()?' fut':''}${s.annulee?' ann':''}${s.date===today()?' today':''}${s.id===FOC?' cur':''}" data-sid="${s.id}" colspan="${span(s)}"><b>S${i+1} · ${esc(frD(s.date))}${s.heure?' · '+esc(s.heure.replace(':','h')):''}<span class="ac"><button class="btn s r ico" data-a="addcol" data-s="${s.id}" title="Ajouter une colonne" aria-label="Ajouter une colonne">＋</button>${folded(s)?'':`<button class="btn s r" data-a="fold" data-s="${s.id}" title="Replier la séance">▾ Replier</button>`}<button class="btn s r ico" data-a="smenu" data-s="${s.id}" title="Date, intitulé, annulation de la séance" aria-label="Options de la séance">⋯</button></span></b><small>${s.annulee?'Annulée '+esc(s.motif||''):esc(s.titre||'')}</small></th>`).join('')
   +`</tr><tr class="r2">`
   +c.seances.map(s=>folded(s)||!s.cols.length?`<th class="sg${s.date>today()?' fut':''}">${folded(s)?`<span class="fold">${s.annulee?'annulée':s.date>today()?'à venir':hasData(c,s)?'repliée':'non saisie'}</span><button class="btn s fd" data-a="fold" data-s="${s.id}" title="Afficher les colonnes de la séance">▸ Déplier</button>`:`<button class="ch add" data-a="addcol" data-s="${s.id}">＋</button>`}</th>`
-   :s.cols.map((col,j)=>`<th class="${j?'':'sg'}${MARK.includes(col.type)?' mk':''}"><button class="ch" data-a="col" data-s="${s.id}" data-c="${col.id}" title="Modifier la colonne"><span class="ci">${T(col).i}</span>${esc(col.nom)}<small><span class="code">${col.code}</span>${MARK.includes(col.type)?'':' '+esc(col.cat)}</small></button>${col.type==='appel'?`<br><button class="btn s b" data-a="allp" data-c="${col.id}">Tous P</button>`:''}</th>`).join('')).join('')
+   :s.cols.map((col,j)=>`<th class="${j?'':'sg'}${MARK.includes(col.type)?' mk':''}"><button class="ch" data-a="col" data-s="${s.id}" data-c="${col.id}" title="Modifier la colonne"><span class="ci">${T(col).i}</span>${esc(col.nom)}${col.type==='conv'&&convNew(col)?' <span title="Version plus récente dans MultiConvert">🆕</span>':''}<small><span class="code">${col.code}</span>${MARK.includes(col.type)?'':' '+esc(col.cat)}</small></button>${col.type==='appel'?`<br><button class="btn s b" data-a="allp" data-c="${col.id}">Tous P</button>`:''}</th>`).join('')).join('')
   +`</tr></thead><tbody>`
   +L.map(e=>`<tr><td class="st0"><button class="nm" title="${esc(e.nom.toUpperCase()+' '+e.prenom)}" data-a="fiche" data-e="${esc(e.id)}"><b>${esc(e.nom.toUpperCase())}</b><span class="pn">${esc(e.prenom)}</span></button></td><td class="st1">${esc(e.classe)}</td>`
    +c.seances.map(s=>folded(s)||!s.cols.length?`<td class="sg fold${s.date>today()?' fut':''}">${esc(s.cols.map(col=>txtShort(c,s,col,e.id)).filter(Boolean).join(' · '))}</td>`:s.cols.map((col,j)=>cell(c,s,col,e,j)).join('')).join('')+'</tr>').join('')
@@ -440,6 +459,7 @@ function cell(c,s,col,e,j){const t=T(col),v=raw(c,col,e.id),b=(j?'':'sg')+(MARK.
  if(t.k==='select'){const o=(col.o.liste||'').split(',').map(x=>x.trim()).filter(Boolean);
   return `<td class="${b}"><select class="in" data-a="sel" ${da}><option value=""></option>${o.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select></td>`}
  if(t.k==='tour'){if(!v)return `<td class="${b}"><button class="gc tq" data-a="tour" ${da} title="Pas de résultat"><span class="tq0">—</span></button></td>`;return `<td class="${b}"><button class="gc tq" data-a="tour" ${da} title="${esc(tourTxt(v))}"><i><small>J</small>${v.j|0}</i><i><small>G</small>${v.g|0}</i><i><small>Arb</small>${v.a|0}</i><b>${esc(v.r||'–')}</b></button></td>`}
+  if(t.k==='conv'){const x=convShow(c,col,e.id);return `<td class="${b} calc" data-calc="${col.id}" data-e="${esc(e.id)}"${x==='⚥ ?'?' title="Sexe de l\'élève inconnu : importez dans le portail l\'export Pronote avec la colonne Sexe"':''}>${esc(x)}</td>`}
   if(t.k==='grid'){const g=col.o.g,sc=gHas(v)?gScore(g,v):null;return `<td class="${b}"><button class="gc" data-a="grid" ${da} title="Évaluer avec la grille « ${esc(g.nom)} »">${g.items.map((it,i)=>{const j=v&&(v.c||[])[i],lv=j!=null&&g.niveaux[j];return `<i style="${lv?'background:'+hexOk(lv.couleur)+';border-color:'+hexOk(lv.couleur):''}"></i>`}).join('')}<b>${sc&&sc.n?esc(fmt(col,sc.note)):'Évaluer'}</b>${v&&v.com?'💬':''}</button></td>`}
  if(t.k==='calc')return `<td class="${b} calc" data-calc="${col.id}" data-e="${esc(e.id)}">${esc(fmt(col,calc(c,col,e.id)))}</td>`;
  if(t.k==='text')return `<td class="${b}"><input class="in tx" data-a="in" ${da} value="${esc(v||'')}" title="${esc(v||'')}"></td>`;
@@ -454,14 +474,14 @@ function foot(c,L){return `<td class="st0">Classe</td><td class="st1"></td>`+c.s
   else{const ns=L.map(e=>numv(c,col,e.id)).filter(v=>v!=null);if(ns.length){const m=ns.reduce((a,b)=>a+b,0)/ns.length,bs=bestDir(col)==='min'?Math.min(...ns):Math.max(...ns);x=`moy ${fmt(col,m)}<br>meill. ${fmt(col,bs)}`}}
   return `<td class="${j?'':'sg'}${MARK.includes(col.type)?' mk':''}">${typeof x==='string'&&x.includes('<br>')?x:esc(x)}</td>`}).join('')).join('')}
 
-function refreshLive(){const c=cy(),L=pupils();document.querySelectorAll('[data-calc]').forEach(td=>{const col=allCols(c).find(x=>x.col.id===td.dataset.calc)?.col;if(col)td.textContent=fmt(col,calc(c,col,td.dataset.e))});
+function refreshLive(){const c=cy(),L=pupils();document.querySelectorAll('[data-calc]').forEach(td=>{const col=allCols(c).find(x=>x.col.id===td.dataset.calc)?.col;if(col)td.textContent=col.type==='conv'?convShow(c,col,td.dataset.e):fmt(col,calc(c,col,td.dataset.e))});
  const f=$('#tf');if(f)f.innerHTML=foot(c,L)}
 
 /* ───── Bilan de la classe ───── */
 /* ───── Notes et moyennes : colonnes notées = grilles CompEval et colonnes « Nombre / note » ayant une valeur « Sur » ;
    chaque note est ramenée sur 20 et pondérée par le coefficient de sa colonne ───── */
-const isNote=col=>col.type==='grille'||(col.type==='nombre'&&gN(col.o.max)>0);
-const noteSur=col=>col.type==='grille'?(gN(col.o.g&&col.o.g.sur)||20):gN(col.o.max);
+const isNote=col=>col.type==='grille'||(col.type==='nombre'&&gN(col.o.max)>0)||(col.type==='conv'&&!!col.o.moy&&!!col.o.m&&col.o.m.kind==='bareme');
+const noteSur=col=>col.type==='grille'?(gN(col.o.g&&col.o.g.sur)||20):col.type==='conv'?(MC.out(col.o.m).sur||20):gN(col.o.max);
 const coefOf=col=>col.o.coef==null||col.o.coef===''?1:gN(col.o.coef);
 function notes(K,eid,P){const out=[];for(const c of K.cycles)for(const s of c.seances){if(s.annulee||P&&(s.date<P.du||s.date>P.au))continue;
  for(const col of s.cols){if(!isNote(col))continue;const v=numv(c,col,eid),k=coefOf(col);if(v==null||!(k>0))continue;out.push({c,s,col,n20:v/noteSur(col)*20,coef:k})}}return out}
@@ -558,7 +578,7 @@ function seanceModal(s){const c=cy(),prev=c.seances.filter(x=>x.date<=today()&&x
  f.onsubmit=ev=>{ev.preventDefault();if(s){s.date=f.date.value;s.titre=f.titre.value.trim();s.annulee=f.ann.checked;s.motif=f.motif.value.trim();delete s.fold;sortS(c)}else{
    const n={id:uid(),date:f.date.value,titre:f.titre.value.trim(),cols:[]},dt=f.date.value,cr=CO().cren.find(x=>+x.jour===dow(dt)&&(!c.cren||c.cren.includes(x.id))&&(x.sem==='AB'||x.sem===wk(dt)));if(cr){n.cren=cr.id;n.heure=cr.hd}
    if(f.copy&&f.copy.checked){const map={};n.cols=prev.cols.map(o=>{const x=JSON.parse(JSON.stringify(o));x.id=uid();x.code='c'+(++c.seq);map[o.code]=x.code;return x});
-    n.cols.forEach(x=>{if(x.type==='calcul'){x.o.refs=(x.o.refs||[]).map(r=>map[r]||r);if(x.o.f)x.o.f=x.o.f.replace(/\bc\d+\b/g,r=>map[r]||r)}})}
+    n.cols.forEach(x=>{if(x.type==='conv'&&x.o.src)x.o.src=map[x.o.src]||x.o.src;if(x.type==='calcul'){x.o.refs=(x.o.refs||[]).map(r=>map[r]||r);if(x.o.f)x.o.f=x.o.f.replace(/\bc\d+\b/g,r=>map[r]||r)}})}
    else pre.forEach(k=>{if(f['t_'+k].checked)n.cols.push(newCol(c,k))});
    c.seances.push(n);sortS(c)}
   save();close();render();const g=$('.grid');if(g&&!s)g.scrollLeft=g.scrollWidth};
@@ -633,15 +653,15 @@ function gridModal(col,eid){const c=cy(),g=col.o.g,L=pupils(),i=L.findIndex(x=>x
   m.querySelector('#gp').onclick=()=>gridModal(col,L[i-1].id);m.querySelector('#gs').onclick=()=>gridModal(col,L[i+1].id)});
  document.activeElement&&document.activeElement.blur()}
 
-function newCol(c,type,nom){const t=TYPES[type];return{id:uid(),code:'c'+(++c.seq),type,nom:nom||t.n||t.l,cat:t.cat,o:type==='distance'?{unite:'m'}:type==='equipe'?{liste:'A,B,C,D'}:type==='calcul'?{op:'somme',refs:[],dec:2,unite:''}:{}}}
+function newCol(c,type,nom){const t=TYPES[type];return{id:uid(),code:'c'+(++c.seq),type,nom:nom||t.n||t.l,cat:t.cat,o:type==='distance'?{unite:'m'}:type==='equipe'?{liste:'A,B,C,D'}:type==='calcul'?{op:'somme',refs:[],dec:2,unite:''}:type==='conv'?{m:null,src:'',moy:false,coef:1}:{}}}
 
-function colModal(s,col){const c=cy();let type=col?.type||'texte';
+function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
  const others=()=>allCols(c).filter(x=>NUMK.includes(T(x.col).k)&&(!col||x.col.id!==col.id));
  const opts=o=>{const t=TYPES[type];
   if(type==='equipe')return `<label>Équipes proposées (séparées par des virgules)<input name="liste" value="${esc(o.liste||'A,B,C,D')}"></label>`;
   if(type==='distance'||type==='nombre')return `<label>Unité<input name="unite" value="${esc(o.unite??t.u)}" placeholder="m, pts, rép…"></label>${type==='nombre'?`<label>Sur (facultatif, ex : 20 pour une note)<input name="max" inputmode="decimal" value="${esc(o.max||'')}"></label><label>Coefficient dans la moyenne (si « Sur » est renseigné)<input name="coef" inputmode="decimal" value="${esc(o.coef??1)}"></label>`:''}<label>Meilleure valeur<select name="best"><option value="max">la plus grande</option><option value="min" ${o.best==='min'?'selected':''}>la plus petite</option></select></label>`;
   if(type==='temps')return `<p class="help">Saisie libre : 1:23.4 · 1'23"4 · 83,4 (secondes). Le plus petit temps est retenu comme meilleur.</p><label>Meilleure valeur<select name="best"><option value="min">le plus petit temps</option><option value="max" ${o.best==='max'?'selected':''}>le plus grand temps (gainage…)</option></select></label>`;
-  if(type==='calcul'){const R=others();return `<label>Opération<select name="op">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${o.op===k?'selected':''}>${v}</option>`).join('')}</select></label><label id="vuw">Unité de vitesse<select name="vu"><option value="kmh">km/h (kilomètres par heure)</option><option value="ms" ${o.vu==='ms'?'selected':''}>m/s (mètres par seconde)</option></select><span class="help">Cochez la colonne distance (m) puis la colonne temps, dans cet ordre.</span></label>
+  if(type==='calcul'){const R=others();return `<label>Opération<select name="op">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${o.op===k?'selected':''}>${v}</option>`).join('')}</select></label><label id="vuw">Unité de vitesse<select name="vu"><option value="kmh">km/h (kilomètres par heure)</option><option value="ms" ${o.vu==='ms'?'selected':''}>m/s (mètres par seconde)</option></select><span class="help" id="vuh">Cochez la colonne distance (m) puis la colonne temps, dans cet ordre.</span></label><label id="dw">Distance parcourue (m)<input name="dist" inputmode="decimal" value="${esc(o.dist??'')}" placeholder="ex : 1000"></label>
    <div id="rf"><label>Colonnes utilisées <span class="help">(dans l'ordre de sélection pour progression et vitesse)</span></label><div class="refs">${R.length?R.map(x=>`<label class="chk"><input type="checkbox" name="ref" value="${x.col.code}" ${(o.refs||[]).includes(x.col.code)?'checked':''}> <span class="code">${x.col.code}</span> S${x.si+1} · ${esc(frD(x.s.date))} · ${T(x.col).i} ${esc(x.col.nom)}</label>`).join(''):'<p class="help">Aucune colonne numérique dans ce cycle pour l\'instant.</p>'}</div></div>
    <div id="fl"><label>Formule<input name="f" value="${esc(o.f||'')}" placeholder="ex : c6/100  ou  (c3+c4)/2"></label><p class="help">Utilisez les codes des colonnes du cycle (${R.map(x=>x.col.code).join(', ')||'aucune'}) et + − * / ( ) min max round abs sqrt pow. Décimales avec un point.</p></div>
    <label>Unité du résultat<input name="unite" value="${esc(o.unite||'')}" placeholder="km/h, pts… ou « temps » pour afficher en m:ss"></label><label>Décimales<input name="dec" type="number" min="0" max="4" value="${o.dec??2}"></label>
@@ -652,10 +672,23 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';
    <label class="btn r s" style="display:inline-block">📂 Importer une grille (.json)<input type="file" accept=".json,application/json" hidden id="gimp"></label>`}
   if(type==='tournoi'){const L=ctList();return L.length?`<label>Tournoi CreaTournoi<select name="tsel">${L.map((x,i)=>`<option value="${i}" ${col&&col.o.tid===x.tid?'selected':''}>${esc((x.date?frD(x.date)+' · ':'')+x.nom+' ('+(x.fmt||'')+')')}</option>`).join('')}</select></label><div id="tprev" class="help"></div>
     <p class="help">Colonne informative (non comptée dans les moyennes) : matchs joués, gagnés, arbitrés et classement de chaque élève. Le classement dépend de la formule : Ch championnat (classement général), P poules seules (classement dans la poule), Pf poules + phase finale (place finale), Ed élimination directe (tour atteint). Elle se met à jour toute seule quand le tournoi change dans CreaTournoi.</p>`:`<p class="help">Aucun tournoi CreaTournoi trouvé sur cet appareil : ouvrez CreaTournoi depuis MesAppsEPS Prof (même adresse vinztoc.github.io), créez le tournoi, puis revenez ici. Vous pouvez aussi l'envoyer depuis CreaTournoi (onglet Classement → Envoyer dans SuiviProf).</p>`}
+  if(type==='conv'){const R=others(),nw=col&&col.type==='conv'?convNew(col):null;
+   return `<label>Modèle MultiConvert<select name="msel">${colML.map((g,i)=>`<option value="${i}" ${g._k===MC_SEL?'selected':''}>${esc(g._lab)}</option>`).join('')}</select></label><div id="mprev" class="help"></div>
+   ${nw?`<div class="card" style="border-color:#ffb020"><b>🆕 Version plus récente dans MultiConvert</b><p class="help" style="margin:4px 0 8px">« ${esc(nw.nom)} » a été modifié le ${esc(new Date(nw.maj).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))}. La colonne garde sa copie tant que vous n'appliquez pas la mise à jour (les résultats seront recalculés).</p><button type="button" class="btn b s" id="mupd">🔄 Appliquer la version à jour</button></div>`:''}
+   <label>Colonne source<select name="src">${R.length?R.map(x=>`<option value="${x.col.code}" ${o.src===x.col.code?'selected':''}>${x.col.code} · S${x.si+1} ${esc(frD(x.s.date))} · ${T(x.col).i} ${esc(x.col.nom)}</option>`).join(''):'<option value="">Aucune colonne numérique dans ce cycle</option>'}</select></label><div id="msrc" class="help"></div>
+   <div id="mnote"><label class="chk"><input type="checkbox" name="moy" ${o.moy?'checked':''}> Compter la note dans la moyenne</label><label>Coefficient dans la moyenne<input name="coef" inputmode="decimal" value="${esc(o.coef??1)}"></label></div>
+   <p class="help">Le modèle est copié dans la colonne : le modifier dans MultiConvert ne change pas cette colonne tant que vous n'appliquez pas la version à jour. Barèmes filles / garçons : le sexe de chaque élève vient du portail MesAppsEPS Prof (colonne Sexe de l'export Pronote).</p>
+   <div class="bar" style="margin:0"><label class="btn r s" style="display:inline-block">📂 Importer un modèle (.json)<input type="file" accept=".json,application/json" hidden id="mimp"></label><a class="btn r s" href="https://vinztoc.github.io/MultiConvert/" target="_blank" rel="noopener">🔁 Ouvrir MultiConvert</a></div>`}
    if(type==='dispense')return `<p class="help">Les périodes de dispense saisies (bouton 🩺 Dispenses) s'affichent automatiquement en pointillés ; un appui force une autre valeur.</p>`;
   return ''};
- let colGL=[];
+ let colGL=[],colML=[];
  const draw=()=>{const o=col&&col.type===type?col.o:newCol({seq:0},type).o;
+  if(type==='conv'){const ML=MC.list(),cur=col&&col.type==='conv'&&col.o.m?col.o.m:null,nw=cur&&convNew(col);
+   colML=[...(cur?[Object.assign({},cur,{_k:'__cur',_lab:'Modèle actuel de la colonne : '+cur.nom})]:[]),
+    ...ML.map(m=>Object.assign({},m,{_k:m.id,_lab:'MultiConvert · '+m.nom+(cur&&m.id===cur.id?(nw?' — version à jour':' — identique'):'')})),
+    ...MC_IMP.filter(m=>!ML.some(x=>x.id===m.id)).map(m=>Object.assign({},m,{_k:m.id,_lab:'Importé · '+m.nom})),
+    ...(ML.length||MC_IMP.length?[]:MC.QUICK.map((q,i)=>Object.assign(MC.clean(Object.assign({kind:'preset',id:'exemple-'+i},q)),{_k:'exemple-'+i,_lab:'Exemple · '+q.nom})))];
+   if(MC_SEL==null||!colML.some(g=>g._k===MC_SEL))MC_SEL=colML[0]&&colML[0]._k}
   if(type==='grille'){const src=ceGrids();colGL=[...(col&&col.type==='grille'&&col.o.g?[Object.assign({},col.o.g,{id:'__cur',lab:'Grille actuelle de la colonne : '+col.o.g.nom})]:[]),
    ...src.map(g=>Object.assign({},g,{lab:(g.src==='CompEval'?'CompEval · ':'Importée · ')+g.nom+(g.activite?' ('+g.activite+')':'')+(col&&g.id===col.o.gid?' — version à jour':'')})),...(src.length?[]:[gEx()])];
    if(CE_SEL==null)CE_SEL=colGL[0]?.id}
@@ -672,14 +705,32 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';
    if(fm.gsel){fm.gsel.onchange=()=>{const g=colGL[+fm.gsel.value];CE_SEL=g&&g.id;if(g&&!col)fm.nom.value=g.nom;prev()};if(!col&&colGL[+fm.gsel.value])fm.nom.value=colGL[+fm.gsel.value].nom;prev()}
    const im=m.querySelector('#gimp');im&&(im.onchange=async ev=>{const fl=ev.target.files[0];if(!fl)return;try{const o=JSON.parse(await fl.text());const arr=(Array.isArray(o)?o:[o.grille||o]).filter(gOk).map(g=>Object.assign({},g,{id:'imp-'+uid(),src:'import'}));
     if(!arr.length)throw new Error('ce fichier ne contient pas de grille CompEval');CE_IMP.push(...arr);CE_SEL=arr[0].id;draw()}catch(x){m.querySelector('#gprev').innerHTML='<b style="color:var(--ko)">❌ '+esc(x.message)+'</b>'}})}
+  if(type==='conv'){const fm=m.querySelector('#f'),cur=()=>colML[+fm.msel.value],R=others();
+   const fits=(x,t)=>{const ty=x.col.type,u=String(x.col.o.unite||'').toLowerCase(),cu=ty==='conv'&&x.col.o.m?MC.out(x.col.o.m):null;
+    return t==='temps'?ty==='temps'||ty==='calcul'&&u==='temps'||!!(cu&&cu.time):t==='distance'?ty==='distance':t==='vitesse'?/km\/?h/.test(cu?cu.u.toLowerCase():ty==='calcul'?u:''):ty==='nombre'||ty==='calcul'||ty==='conv'};
+   const pick=()=>{const g=cur();if(!g||!R.length)return;const t=MC.inType(g),sel=R.find(x=>x.col.code===fm.src.value);if(sel&&fits(sel,t))return;
+    const ok=R.filter(x=>fits(x,t)),best=ok.filter(x=>x.s===s).pop()||ok.filter(x=>x.s.date<=s.date).pop()||ok.pop();if(best)fm.src.value=best.col.code};
+   const prev=()=>{const g=cur();if(!g)return;MC_SEL=g._k;const b=g.kind==='bareme'?g.bareme:null,ns=b&&b.sexe?pupils().filter(e=>!e.sexe).length:0;
+    m.querySelector('#mprev').innerHTML=esc(MC.describe(g))+(b?' · '+(b.sexe?b.rows.G.length+' seuil(s) garçons, '+b.rows.F.length+' filles':b.rows.T.length+' seuil(s)'):'')+(g.desc?'<br>'+esc(g.desc):'')
+     +(ns?`<br><b style="color:#ffb020">⚥ ${ns} élève(s) de ${esc(S.classe)} sans sexe connu : leur note restera vide. Importez dans le portail l'export Pronote avec la colonne Sexe.</b>`:'');
+    m.querySelector('#mnote').hidden=!b;const sx=R.find(x=>x.col.code===fm.src.value),t=MC.inType(g);
+    m.querySelector('#msrc').innerHTML=sx&&!fits(sx,t)?`<b style="color:#ffb020">⚠ Le modèle attend : ${esc(MC.IN[t].l.toLowerCase())}${MC.IN[t].u?' ('+esc(MC.IN[t].u)+')':''}. Vérifiez la colonne source.</b>`:sx?`Entrée : ${esc(MC.IN[t].l.toLowerCase())} lu(e) dans ${esc(sx.col.nom)}.`:''};
+   if(fm.msel){fm.msel.onchange=()=>{const g=cur();if(!col&&g){fm.nom.value=g.nom;fm.cat.value=g.kind==='bareme'?'Évaluation':'Performance'}pick();prev()};fm.src.onchange=prev;
+    if(!col){const g=cur();if(g){fm.nom.value=g.nom;fm.cat.value=g.kind==='bareme'?'Évaluation':'Performance'}pick()}prev()}
+   const up=m.querySelector('#mupd');if(up)up.onclick=()=>{const n=convNew(col);if(!n)return;if(col.o.m&&col.nom===col.o.m.nom)col.nom=n.nom;col.o.m=MC.clean(n);MC_SEL=null;save();close();render()};
+   const im=m.querySelector('#mimp');im&&(im.onchange=async ev=>{const fl=ev.target.files[0];if(!fl)return;try{const L=mcGrab(JSON.parse(await fl.text()),[]).map(MC.clean).filter(Boolean);
+    if(!L.length)throw new Error('ce fichier ne contient pas de modèle MultiConvert');mcImport(L);MC_SEL=L[0].id;draw()}catch(x){m.querySelector('#mprev').innerHTML='<b style="color:var(--ko)">❌ '+esc(x.message)+'</b>'}})}
   if(type==='tournoi'){const fm=m.querySelector('#f');if(fm.tsel){const pv=()=>{const tr=ctList()[+fm.tsel.value];if(!tr)return;const n=Object.keys(ctMap(tr,pupils())).length;m.querySelector('#tprev').textContent=`${tr.sport||''} · ${(tr.rows||[]).length} participant(s) · ${n} élève(s) de ${S.classe} reconnu(s)`;if(!col)fm.nom.value=`${tr.fmt||'T'} · ${tr.nom}`};fm.tsel.onchange=pv;pv()}}
-   const f=m.querySelector('#f'),SPU={kmh:'km/h',ms:'m/s'},spd=()=>{if(f.op&&f.vu&&f.op.value==='vitesse'&&f.unite&&['','km/h','m/s'].includes(f.unite.value.trim()))f.unite.value=SPU[f.vu.value]},tog=()=>{if(f.op){m.querySelector('#fl').hidden=f.op.value!=='libre';m.querySelector('#rf').hidden=f.op.value==='libre';const w=m.querySelector('#vuw');if(w)w.hidden=f.op.value!=='vitesse';spd()}};if(f.vu)f.vu.onchange=spd;
+   const f=m.querySelector('#f'),SPU={kmh:'km/h',ms:'m/s'},spd=()=>{if(f.op&&f.vu&&(f.op.value==='vitesse'||f.op.value==='vfixe')&&f.unite&&['','km/h','m/s'].includes(f.unite.value.trim()))f.unite.value=SPU[f.vu.value]},tog=()=>{if(f.op){m.querySelector('#fl').hidden=f.op.value!=='libre';m.querySelector('#rf').hidden=f.op.value==='libre';const vf=f.op.value==='vfixe',w=m.querySelector('#vuw');if(w)w.hidden=f.op.value!=='vitesse'&&!vf;const dw=m.querySelector('#dw');if(dw)dw.hidden=!vf;const vh=m.querySelector('#vuh');if(vh)vh.textContent=vf?'Cochez la colonne temps et indiquez la distance parcourue (m).':'Cochez la colonne distance (m) puis la colonne temps, dans cet ordre.';spd()}};if(f.vu)f.vu.onchange=spd;
   if(f.op){f.op.onchange=tog;tog()}
   const order=[];m.querySelectorAll('[name=ref]').forEach(x=>{if(x.checked)order.push(x.value);x.onchange=()=>{const i=order.indexOf(x.value);if(x.checked&&i<0)order.push(x.value);if(!x.checked&&i>=0)order.splice(i,1)}});
   f.onsubmit=ev=>{ev.preventDefault();let gg=null;if(type==='grille'){gg=colGL[+(f.gsel&&f.gsel.value)];if(!gg){m.querySelector('#gprev').innerHTML='<b style="color:var(--ko)">Choisissez ou importez une grille.</b>';return}}
    let tr=null;if(type==='tournoi'){tr=f.tsel&&ctList()[+f.tsel.value];if(!tr)return}
+   let mm=null;if(type==='conv'){const g=colML[+(f.msel&&f.msel.value)];if(!g){m.querySelector('#mprev').innerHTML='<b style="color:var(--ko)">Choisissez ou importez un modèle.</b>';return}
+    if(!f.src.value){m.querySelector('#msrc').innerHTML='<b style="color:var(--ko)">Ajoutez d\'abord une colonne temps, distance ou nombre dans ce cycle.</b>';return}mm=g._k==='__cur'?null:MC.clean(g)}
     const t=col||newCol(c,type);t.nom=f.nom.value.trim();if(tr)ctFill(c,t,tr,pupils());if(gg&&gg.id!=='__cur'){t.o.g=gClean(gg);t.o.gid=gg.id}CE_SEL=null;t.cat=f.cat.value;const o=t.o;
-   ['liste','unite','max','best','op','f','vu'].forEach(k=>{if(f[k])o[k]=f[k].value.trim()});if(f.coef)o.coef=f.coef.value.trim()===''?1:gN(f.coef.value);if(f.dec)o.dec=+f.dec.value||0;
+   if(type==='conv'){if(mm)o.m=mm;o.src=f.src.value;o.moy=!!(f.moy&&f.moy.checked);MC_SEL=null}
+   ['liste','unite','max','best','op','f','vu','dist'].forEach(k=>{if(f[k])o[k]=f[k].value.trim()});if(f.coef)o.coef=f.coef.value.trim()===''?1:gN(f.coef.value);if(f.dec)o.dec=+f.dec.value||0;
    if(type==='calcul'){const sel=[...m.querySelectorAll('[name=ref]:checked')].map(x=>x.value);o.refs=[...order.filter(x=>sel.includes(x)),...sel.filter(x=>!order.includes(x))]}
    if(!col){s.cols.push(t);s.fold=false}save();close();render()};
   if(col){const mv=d=>{const i=s.cols.indexOf(col),j=i+d;if(j<0||j>=s.cols.length)return;[s.cols[i],s.cols[j]]=[s.cols[j],s.cols[i]];save();render()};

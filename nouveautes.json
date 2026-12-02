@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.19.2",
+  "date": "2026-12-02",
+  "titre": "Colonnes MultiConvert ajustées",
+  "items": [
+   "Colonnes Conversion (MultiConvert) : le titre passe à la ligne et la largeur de la colonne s'adapte à son contenu, au lieu de s'étirer sur la longueur du nom du modèle."
+  ]
+ },
+ {
   "v": "0.19.1",
   "date": "2026-12-02",
   "titre": "Correction",

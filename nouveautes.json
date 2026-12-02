@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.19.3",
+  "date": "2026-12-02",
+  "titre": "Colonnes ajustées à leur contenu",
+  "items": [
+   "Toutes les colonnes ajoutées à une séance (temps, distance, note, calcul, équipe, texte, grille CompEval, conversion MultiConvert, tournoi…) : le titre passe à la ligne et la largeur de la colonne s'adapte à son contenu."
+  ]
+ },
+ {
   "v": "0.19.2",
   "date": "2026-12-02",
   "titre": "Colonnes MultiConvert ajustées",

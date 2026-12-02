@@ -382,8 +382,10 @@ let MC_IMP=[],MC_SEL=null;
 const convSrcV=(c,col,eid,d=0)=>{const r=allCols(c).find(x=>x.col.code===col.o.src);return !r||r.col.id===col.id?null:numv(c,r.col,eid,d+1)};
 /* Barème adapté : élèves cochés dans la colonne (col.o.adapt = [id]) notés avec la table « Adapté » du modèle (commune filles / garçons) */
 const isAd=(col,eid)=>!!(col.o.m&&col.o.m.kind==='bareme'&&col.o.m.bareme.adapte&&(col.o.m.bareme.rows.A||[]).length&&(col.o.adapt||[]).includes(eid));
-function convVal(c,col,eid,d=0){const m=col.o.m;if(!m||d>8)return null;const x=convSrcV(c,col,eid,d);if(x==null)return null;const e=E.find(z=>z.id===eid);return MC.apply(m,x,{sexe:e&&e.sexe,adapte:isAd(col,eid)})}
-const noSex=(col,eid)=>col.o.m&&col.o.m.kind==='bareme'&&col.o.m.bareme.sexe&&!isAd(col,eid)&&!(E.find(z=>z.id===eid)||{}).sexe;
+function convVal(c,col,eid,d=0){const m=col.o.m;if(!m||d>8)return null;const x=convSrcV(c,col,eid,d);if(x==null)return null;const e=E.find(z=>z.id===eid);return MC.apply(m,x,{sexe:sxOf(col,eid),adapte:isAd(col,eid)})}
+/* sexe de l'élève : table choisie à la main dans MultiConvert (o.sx), sinon fiche du portail */
+function sxOf(col,eid){const o=(col.o.sx||{})[eid];if(o)return o;const e=E.find(z=>z.id===eid);return e&&e.sexe||''}
+const noSex=(col,eid)=>col.o.m&&col.o.m.kind==='bareme'&&col.o.m.bareme.sexe&&!isAd(col,eid)&&!sxOf(col,eid);
 function convShow(c,col,eid){const v=convVal(c,col,eid);if(v!=null)return fmt(col,v)+(isAd(col,eid)?' ᴬ':'');return noSex(col,eid)&&convSrcV(c,col,eid)!=null?'⚥ ?':''}
 /* Version plus récente du modèle dans MultiConvert (même navigateur) */
 function convNew(col){if(!col.o.m)return null;const n=MC.list().find(x=>x.id===col.o.m.id);return n&&(n.maj||0)>(col.o.m.maj||0)&&JSON.stringify(n)!==JSON.stringify(MC.clean(col.o.m))?n:null}
@@ -588,6 +590,21 @@ function seanceModal(s){const c=cy(),prev=c.seances.filter(x=>x.date<=today()&&x
 
 /* ───── Évaluation saisie dans une colonne « Grille CompEval » → recopiée dans CompEval (même adresse, même navigateur), à la date de la séance.
    La grille est ajoutée à CompEval si elle n'y est pas. CompEval enregistre ensuite la ligne dans MesAppsEPS Prof (liste « pendEPS »). */
+/* ───── Performance saisie dans une colonne liée à MultiConvert (source d'une colonne « 🔁 Conversion » transférée depuis l'onglet Évaluer)
+   → recopiée dans MultiConvert (même adresse, même navigateur) à la date de la séance ; MultiConvert l'enregistre ensuite dans MesAppsEPS Prof (liste « pend »).
+   Le barème est ajouté à la bibliothèque MultiConvert s'il n'y est pas. ───── */
+const MCE_KEY='multiconvert_eval_v1';
+function mcSend(c,col,eid,v){try{for(const{col:k,s:sea}of allCols(c)){if(k.type!=='conv'||!k.o||!k.o.link||!k.o.m||k.o.src!==col.code||!sea.date)continue;
+  const m=k.o.m,mid=m.id,date=sea.date;let j=null;try{j=JSON.parse(localStorage.getItem(MCE_KEY)||'null')}catch(e){}
+  j=j&&typeof j==='object'?j:{};j.cur=j.cur||{};j.ev=j.ev||{};j.ad=j.ad||{};j.pend=Array.isArray(j.pend)?j.pend:[];
+  const D=((j.ev[mid]=j.ev[mid]||{})[date]=j.ev[mid][date]||{}),r=Object.assign({},D[eid]||{});
+  if(v==null){delete r.x}else{r.x=v;r.st=''}
+  if((k.o.adapt||[]).includes(eid)){r.t='A';(j.ad[mid]=j.ad[mid]||{})[eid]=1}else if((k.o.sx||{})[eid])r.t=k.o.sx[eid];
+  if(r.x==null&&!r.st&&!r.com)delete D[eid];else D[eid]=r;if(!Object.keys(D).length)delete j.ev[mid][date];
+  if(!j.pend.some(p=>p.mid===mid&&p.date===date&&p.eid===eid))j.pend.push({mid,date,eid});
+  localStorage.setItem(MCE_KEY,JSON.stringify(j));
+  let lib=null;try{lib=JSON.parse(localStorage.getItem(MC.KEY)||'null')}catch(e){}lib=lib&&Array.isArray(lib.list)?lib:{v:1,list:[]};
+  if(!lib.list.some(x=>x&&x.id===mid)){lib.list.push(MC.clean(m));lib.maj=Date.now();localStorage.setItem(MC.KEY,JSON.stringify(lib))}}}catch(e){}}
 function ceSend(col,date,eid,v){try{const g=col.o&&col.o.g;if(!g||!gOk(g)||!date)return;
  const j=ceRead()||{grids:[],evals:{},cur:{},auto:false};j.grids=Array.isArray(j.grids)?j.grids:[];j.evals=j.evals||{};
  if(!col.o.gid){col.o.gid='sp-'+uid();save()}const gid=col.o.gid;let G=j.grids.find(x=>x.id===gid);
@@ -683,6 +700,7 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
     return `<div id="madapt" class="card" hidden><b>Élèves en barème adapté</b><p class="help" style="margin:4px 0 6px">Ils sont notés avec la table « Adapté » du modèle, commune aux filles et aux garçons (la note est suivie de ᴬ dans le tableau). Les autres élèves gardent la table normale.</p>
     <div class="bar" style="margin:0 0 6px"><button type="button" class="btn r s" id="madisp">🩺 Cocher les dispenses partielles et inaptitudes</button><button type="button" class="btn r s" id="manone">Tout décocher</button></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 12px;max-height:260px;overflow:auto">${pupils().map(e=>`<label class="chk"><input type="checkbox" name="adapt" value="${esc(e.id)}" ${AD.has(e.id)?'checked':''}> ${esc(e.nom.toUpperCase()+' '+e.prenom)}</label>`).join('')}</div></div>`})()}
+   ${col&&col.type==='conv'&&o.link?`<p class="help" style="color:var(--ok)">🔗 Colonne liée à l'onglet « Évaluer » de MultiConvert : les performances saisies dans la colonne source y sont recopiées (puis enregistrées dans MesAppsEPS Prof).</p>`:''}
    <p class="help">Le modèle est copié dans la colonne : le modifier dans MultiConvert ne change pas cette colonne tant que vous n'appliquez pas la version à jour. Barèmes filles / garçons : le sexe de chaque élève vient du portail MesAppsEPS Prof (colonne Sexe de l'export Pronote).</p>
    <div class="bar" style="margin:0"><label class="btn r s" style="display:inline-block">📂 Importer un modèle (.json)<input type="file" accept=".json,application/json" hidden id="mimp"></label><a class="btn r s" href="https://vinztoc.github.io/MultiConvert/" target="_blank" rel="noopener">🔁 Ouvrir MultiConvert</a></div>`}
    if(type==='dispense')return `<p class="help">Les périodes de dispense saisies (bouton 🩺 Dispenses) s'affichent automatiquement en pointillés ; un appui force une autre valeur.</p>`;
@@ -713,7 +731,7 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
     if(!arr.length)throw new Error('ce fichier ne contient pas de grille CompEval');CE_IMP.push(...arr);CE_SEL=arr[0].id;draw()}catch(x){m.querySelector('#gprev').innerHTML='<b style="color:var(--ko)">❌ '+esc(x.message)+'</b>'}})}
   if(type==='conv'){const fm=m.querySelector('#f'),cur=()=>colML[+fm.msel.value],R=others();
    const fits=(x,t)=>{const ty=x.col.type,u=String(x.col.o.unite||'').toLowerCase(),cu=ty==='conv'&&x.col.o.m?MC.out(x.col.o.m):null;
-    return t==='temps'?ty==='temps'||ty==='calcul'&&u==='temps'||!!(cu&&cu.time):t==='distance'?ty==='distance':t==='vitesse'?/km\/?h/.test(cu?cu.u.toLowerCase():ty==='calcul'?u:''):ty==='nombre'||ty==='calcul'||ty==='conv'};
+    return t==='temps'?ty==='temps'||ty==='calcul'&&u==='temps'||!!(cu&&cu.time):t==='distance'?ty==='distance':t==='vitesse'?/km\/?h/.test(cu?cu.u.toLowerCase():ty==='calcul'||ty==='nombre'?u:''):ty==='nombre'||ty==='calcul'||ty==='conv'};
    const pick=()=>{const g=cur();if(!g||!R.length)return;const t=MC.inType(g),sel=R.find(x=>x.col.code===fm.src.value);if(sel&&fits(sel,t))return;
     const ok=R.filter(x=>fits(x,t)),best=ok.filter(x=>x.s===s).pop()||ok.filter(x=>x.s.date<=s.date).pop()||ok.pop();if(best)fm.src.value=best.col.code};
    const prev=()=>{const g=cur();if(!g)return;MC_SEL=g._k;const b=g.kind==='bareme'?g.bareme:null,ns=b&&b.sexe?pupils().filter(e=>!e.sexe).length:0;
@@ -977,7 +995,7 @@ $('#view').addEventListener('change',e=>{const b=e.target.closest('[data-a]');if
  else{const t=T(col);if(t.k==='text')setVal(b.dataset.e,col.id,b.value.trim());
   else{const v=b.value.trim()===''?null:col.type==='temps'?parseT(b.value):parseNum(b.value);
    if(b.value.trim()&&v==null){b.style.borderColor='var(--ko)';return}b.style.borderColor='';setVal(b.dataset.e,col.id,v);
-   if(v!=null)b.value=col.type==='temps'?fmtT(v):String(v).replace('.',',')}}
+   if(v!=null)b.value=col.type==='temps'?fmtT(v):String(v).replace('.',',');mcSend(c,col,b.dataset.e,v)}}
  refreshLive()});
 $('#view').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const td=e.target.closest('td'),tr=td.parentElement,i=[...tr.children].indexOf(td);
  const nx=(e.shiftKey?tr.previousElementSibling:tr.nextElementSibling)?.children[i]?.querySelector('input');e.target.blur();nx&&nx.focus()});

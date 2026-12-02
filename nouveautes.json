@@ -1,5 +1,16 @@
 [
  {
+  "v": "0.19.0",
+  "date": "2026-12-02",
+  "titre": "Évaluer sur l'échelle du barème",
+  "items": [
+   "Colonne « 🔁 Conversion » avec un barème MultiConvert : choix « 📏 Saisie directe sur l'échelle du barème » (proposé par défaut), sans colonne source à créer.",
+   "Touchez la case d'un élève : une fenêtre s'ouvre avec l'échelle verticale du barème, comme dans l'onglet « Évaluer » de MultiConvert. Faites glisser le curseur (ou flèches haut / bas, Entrée pour l'élève suivant), ou tapez la performance exacte ; la note s'affiche aussitôt.",
+   "Table Garçons / Filles / Adapté réglable élève par élève dans la fenêtre ; ◀ Précédent / Suivant ▶ pour enchaîner la classe.",
+   "Chaque saisie est aussi enregistrée dans MultiConvert, puis dans MesAppsEPS Prof, comme pour les grilles CompEval."
+  ]
+ },
+ {
   "v": "0.18.0",
   "date": "2026-12-02",
   "titre": "Évaluations MultiConvert",

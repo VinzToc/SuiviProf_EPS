@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.19.1",
+  "date": "2026-12-02",
+  "titre": "Correction",
+  "items": [
+   "Fenêtre d'évaluation sur l'échelle : choisir la table Garçons / Filles / Adapté ne fait plus revenir le carnet sur le premier cycle ; à la fermeture, l'écran reste sur la séance en cours."
+  ]
+ },
+ {
   "v": "0.19.0",
   "date": "2026-12-02",
   "titre": "Évaluer sur l'échelle du barème",

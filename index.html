@@ -698,7 +698,7 @@ function mcsModal(col,eid){const c=cy(),m=col.o.m,L=pupils(),i=L.findIndex(x=>x.
  const sea=c.seances.find(x=>x.cols.includes(col)),x=convSrcV(c,col,eid),t=mcTabOf(col,eid),S2=t?MCS.scale(m,t):null,y=convVal(c,col,eid),K=mcTabs(m),it=MC.inType(m);DIRTY=true;
  modal(`<h3>📏 ${esc(e.nom.toUpperCase())} ${esc(e.prenom)}</h3><p class="help">${esc(col.nom)}${m.nom!==col.nom?' · '+esc(m.nom):''} · S${c.seances.indexOf(sea)+1} ${esc(frD(sea.date))} · élève ${i+1}/${L.length} · <span title="Chaque saisie est aussi enregistrée dans MultiConvert (même navigateur), à la date de la séance, puis dans MesAppsEPS Prof">↔ MultiConvert</span></p>
  <div class="mcsm"><div>${t?MCS.html(m,S2,x,y):`<div class="mcsm-off">Sexe inconnu : choisissez la table ${K.filter(k=>k!=='A').map(k=>MCT[k].toLowerCase()).join(' ou ')}.</div>`}</div>
- <div class="mcsm-side">${K.length>1?`<div><div class="help" style="margin-bottom:4px">Table du barème</div><div class="mcsm-tab">${K.map(k=>`<button type="button" class="btn r s${t===k?' on':''}" data-t="${k}">${MCT[k]}</button>`).join('')}</div></div>`:''}
+ <div class="mcsm-side">${K.length>1?`<div><div class="help" style="margin-bottom:4px">Table du barème</div><div class="mcsm-tab">${K.map(k=>`<button type="button" class="btn r s${t===k?' on':''}" data-mt="${k}">${MCT[k]}</button>`).join('')}</div></div>`:''}
   <div class="mcsm-res"><small>Note</small><b id="mcn" class="${y==null?'none':''}">${y==null?'—':esc(fmt(col,y))}</b><span id="mcp">${x!=null?esc(MC.fmtIn(it,x)):'Touchez ou faites glisser l\'échelle'}</span></div>
   <label>Performance exacte<input id="mcx" value="${esc(mcTxt(m,x))}" placeholder="ex : ${esc(MC.IN[it].ex)}" ${it==='temps'?'':'inputmode="decimal"'} ${t?'':'disabled'} autocomplete="off"></label>
   <div class="bar" style="margin:0"><button type="button" class="btn r s" id="mcclr" ${x!=null?'':'disabled'}>Effacer</button></div>
@@ -707,7 +707,7 @@ function mcsModal(col,eid){const c=cy(),m=col.o.m,L=pupils(),i=L.findIndex(x=>x.
   const tr=mo.querySelector('.mcs-track');
   if(tr)MCS.bind(tr,S2,{get:()=>convSrcV(c,col,eid),commit:put,next:()=>{if(i<L.length-1)mcsModal(col,L[i+1].id)},
    live:v=>{const yy=MC.apply(m,v,{sexe:sxOf(col,eid),adapte:isAd(col,eid)}),n=mo.querySelector('#mcn');MCS.move(tr,m,S2,v,yy);n.textContent=yy==null?'—':fmt(col,yy);n.className=yy==null?'none':'';mo.querySelector('#mcp').textContent=MC.fmtIn(it,v);mo.querySelector('#mcx').value=mcTxt(m,v)}});
-  mo.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t,A=new Set(col.o.adapt||[]);col.o.sx=col.o.sx||{};
+  mo.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{const k=b.dataset.mt,A=new Set(col.o.adapt||[]);col.o.sx=col.o.sx||{};
    if(k==='A')A.add(eid);else{A.delete(eid);if(k==='G'||k==='F'){const es=String((E.find(z=>z.id===eid)||{}).sexe||''),nat=/^f/i.test(es)?'F':/^(m|g|h)/i.test(es)?'G':'';if(nat===k)delete col.o.sx[eid];else col.o.sx[eid]=k}}
    col.o.adapt=[...A];save();const v=convSrcV(c,col,eid);if(v!=null)mcPush(col,sea.date,eid,v);mcsModal(col,eid)});
   const xi=mo.querySelector('#mcx');xi.onchange=()=>{const v=xi.value.trim();if(!v)return put(null);const n=MC.parseIn(it,v);if(n==null){xi.style.borderColor='var(--ko)';return}put(n)};
@@ -1016,7 +1016,7 @@ function applyProg(P,me,L,cal,gen){const inst=id=>(P.inst||[]).find(i=>i.id===id
 /* ───── Événements ───── */
 document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(!n)return;const v=n.dataset.nav;if(v==='set')return setModal();
  if(n.dataset.oc)S.orgCl=n.dataset.oc;if(v==='carnet')AUTO=true;S.view=v==='carnet'?'':v;save();render();scrollTo(0,0)});
-document.addEventListener('click',async e=>{const g=e.target.closest('[data-g]'),t=e.target.closest('[data-t]');
+document.addEventListener('click',async e=>{const g=e.target.closest('[data-g]'),t=e.target.closest('#tabs [data-t]');
  if(t){S.view='';C().tab=t.dataset.t;save();render();return}
  if(!g)return;const k=g.dataset.g;
  if(k==='org'){S.view='org';save();return render()}if(k==='carnet'){S.view='';save();return render()}

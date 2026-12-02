@@ -380,9 +380,11 @@ const bestDir=col=>col.o.best||(col.type==='temps'||col.type==='conv'&&col.o.m&&
    Le sexe de l'élève (barèmes filles / garçons) vient du portail MesAppsEPS Prof (champ sexe de la fiche élève). ───── */
 let MC_IMP=[],MC_SEL=null;
 const convSrcV=(c,col,eid,d=0)=>{const r=allCols(c).find(x=>x.col.code===col.o.src);return !r||r.col.id===col.id?null:numv(c,r.col,eid,d+1)};
-function convVal(c,col,eid,d=0){const m=col.o.m;if(!m||d>8)return null;const x=convSrcV(c,col,eid,d);if(x==null)return null;const e=E.find(z=>z.id===eid);return MC.apply(m,x,{sexe:e&&e.sexe})}
-const noSex=(col,eid)=>col.o.m&&col.o.m.kind==='bareme'&&col.o.m.bareme.sexe&&!(E.find(z=>z.id===eid)||{}).sexe;
-function convShow(c,col,eid){const v=convVal(c,col,eid);if(v!=null)return fmt(col,v);return noSex(col,eid)&&convSrcV(c,col,eid)!=null?'⚥ ?':''}
+/* Barème adapté : élèves cochés dans la colonne (col.o.adapt = [id]) notés avec la table « Adapté » du modèle (commune filles / garçons) */
+const isAd=(col,eid)=>!!(col.o.m&&col.o.m.kind==='bareme'&&col.o.m.bareme.adapte&&(col.o.m.bareme.rows.A||[]).length&&(col.o.adapt||[]).includes(eid));
+function convVal(c,col,eid,d=0){const m=col.o.m;if(!m||d>8)return null;const x=convSrcV(c,col,eid,d);if(x==null)return null;const e=E.find(z=>z.id===eid);return MC.apply(m,x,{sexe:e&&e.sexe,adapte:isAd(col,eid)})}
+const noSex=(col,eid)=>col.o.m&&col.o.m.kind==='bareme'&&col.o.m.bareme.sexe&&!isAd(col,eid)&&!(E.find(z=>z.id===eid)||{}).sexe;
+function convShow(c,col,eid){const v=convVal(c,col,eid);if(v!=null)return fmt(col,v)+(isAd(col,eid)?' ᴬ':'');return noSex(col,eid)&&convSrcV(c,col,eid)!=null?'⚥ ?':''}
 /* Version plus récente du modèle dans MultiConvert (même navigateur) */
 function convNew(col){if(!col.o.m)return null;const n=MC.list().find(x=>x.id===col.o.m.id);return n&&(n.maj||0)>(col.o.m.maj||0)&&JSON.stringify(n)!==JSON.stringify(MC.clean(col.o.m))?n:null}
 function mcGrab(j,out){if(!j||typeof j!=='object')return out;if(Array.isArray(j)){j.forEach(x=>mcGrab(x,out));return out}
@@ -677,6 +679,10 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
    ${nw?`<div class="card" style="border-color:#ffb020"><b>🆕 Version plus récente dans MultiConvert</b><p class="help" style="margin:4px 0 8px">« ${esc(nw.nom)} » a été modifié le ${esc(new Date(nw.maj).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))}. La colonne garde sa copie tant que vous n'appliquez pas la mise à jour (les résultats seront recalculés).</p><button type="button" class="btn b s" id="mupd">🔄 Appliquer la version à jour</button></div>`:''}
    <label>Colonne source<select name="src">${R.length?R.map(x=>`<option value="${x.col.code}" ${o.src===x.col.code?'selected':''}>${x.col.code} · S${x.si+1} ${esc(frD(x.s.date))} · ${T(x.col).i} ${esc(x.col.nom)}</option>`).join(''):'<option value="">Aucune colonne numérique dans ce cycle</option>'}</select></label><div id="msrc" class="help"></div>
    <div id="mnote"><label class="chk"><input type="checkbox" name="moy" ${o.moy?'checked':''}> Compter la note dans la moyenne</label><label>Coefficient dans la moyenne<input name="coef" inputmode="decimal" value="${esc(o.coef??1)}"></label></div>
+   ${(()=>{const prev=col&&col.type==='conv'?(o.adapt||[]):((allCols(c).map(x=>x.col).filter(x=>x.type==='conv'&&(x.o.adapt||[]).length).pop()||{o:{}}).o.adapt||[]),AD=new Set(prev);
+    return `<div id="madapt" class="card" hidden><b>Élèves en barème adapté</b><p class="help" style="margin:4px 0 6px">Ils sont notés avec la table « Adapté » du modèle, commune aux filles et aux garçons (la note est suivie de ᴬ dans le tableau). Les autres élèves gardent la table normale.</p>
+    <div class="bar" style="margin:0 0 6px"><button type="button" class="btn r s" id="madisp">🩺 Cocher les dispenses partielles et inaptitudes</button><button type="button" class="btn r s" id="manone">Tout décocher</button></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 12px;max-height:260px;overflow:auto">${pupils().map(e=>`<label class="chk"><input type="checkbox" name="adapt" value="${esc(e.id)}" ${AD.has(e.id)?'checked':''}> ${esc(e.nom.toUpperCase()+' '+e.prenom)}</label>`).join('')}</div></div>`})()}
    <p class="help">Le modèle est copié dans la colonne : le modifier dans MultiConvert ne change pas cette colonne tant que vous n'appliquez pas la version à jour. Barèmes filles / garçons : le sexe de chaque élève vient du portail MesAppsEPS Prof (colonne Sexe de l'export Pronote).</p>
    <div class="bar" style="margin:0"><label class="btn r s" style="display:inline-block">📂 Importer un modèle (.json)<input type="file" accept=".json,application/json" hidden id="mimp"></label><a class="btn r s" href="https://vinztoc.github.io/MultiConvert/" target="_blank" rel="noopener">🔁 Ouvrir MultiConvert</a></div>`}
    if(type==='dispense')return `<p class="help">Les périodes de dispense saisies (bouton 🩺 Dispenses) s'affichent automatiquement en pointillés ; un appui force une autre valeur.</p>`;
@@ -711,12 +717,14 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
    const pick=()=>{const g=cur();if(!g||!R.length)return;const t=MC.inType(g),sel=R.find(x=>x.col.code===fm.src.value);if(sel&&fits(sel,t))return;
     const ok=R.filter(x=>fits(x,t)),best=ok.filter(x=>x.s===s).pop()||ok.filter(x=>x.s.date<=s.date).pop()||ok.pop();if(best)fm.src.value=best.col.code};
    const prev=()=>{const g=cur();if(!g)return;MC_SEL=g._k;const b=g.kind==='bareme'?g.bareme:null,ns=b&&b.sexe?pupils().filter(e=>!e.sexe).length:0;
-    m.querySelector('#mprev').innerHTML=esc(MC.describe(g))+(b?' · '+(b.sexe?b.rows.G.length+' seuil(s) garçons, '+b.rows.F.length+' filles':b.rows.T.length+' seuil(s)'):'')+(g.desc?'<br>'+esc(g.desc):'')
+    m.querySelector('#mprev').innerHTML=esc(MC.describe(g))+(b?' · '+(b.sexe?b.rows.G.length+' seuil(s) garçons, '+b.rows.F.length+' filles':b.rows.T.length+' seuil(s)')+(b.adapte?', '+(b.rows.A||[]).length+' adapté':''):'')+(g.desc?'<br>'+esc(g.desc):'')
      +(ns?`<br><b style="color:#ffb020">⚥ ${ns} élève(s) de ${esc(S.classe)} sans sexe connu : leur note restera vide. Importez dans le portail l'export Pronote avec la colonne Sexe.</b>`:'');
-    m.querySelector('#mnote').hidden=!b;const sx=R.find(x=>x.col.code===fm.src.value),t=MC.inType(g);
+    m.querySelector('#mnote').hidden=!b;m.querySelector('#madapt').hidden=!(b&&b.adapte);const sx=R.find(x=>x.col.code===fm.src.value),t=MC.inType(g);
     m.querySelector('#msrc').innerHTML=sx&&!fits(sx,t)?`<b style="color:#ffb020">⚠ Le modèle attend : ${esc(MC.IN[t].l.toLowerCase())}${MC.IN[t].u?' ('+esc(MC.IN[t].u)+')':''}. Vérifiez la colonne source.</b>`:sx?`Entrée : ${esc(MC.IN[t].l.toLowerCase())} lu(e) dans ${esc(sx.col.nom)}.`:''};
    if(fm.msel){fm.msel.onchange=()=>{const g=cur();if(!col&&g){fm.nom.value=g.nom;fm.cat.value=g.kind==='bareme'?'Évaluation':'Performance'}pick();prev()};fm.src.onchange=prev;
     if(!col){const g=cur();if(g){fm.nom.value=g.nom;fm.cat.value=g.kind==='bareme'?'Évaluation':'Performance'}pick()}prev()}
+   const ad=m.querySelector('#madisp');if(ad)ad.onclick=()=>{let n=0;m.querySelectorAll('[name=adapt]').forEach(x=>{if(['DP','IN'].includes(dispAuto(x.value,s.date))&&!x.checked){x.checked=true;n++}});ad.textContent=n?'🩺 '+n+' élève(s) coché(s)':'🩺 Aucune dispense partielle ni inaptitude à cette date'};
+   const an=m.querySelector('#manone');if(an)an.onclick=()=>m.querySelectorAll('[name=adapt]').forEach(x=>x.checked=false);
    const up=m.querySelector('#mupd');if(up)up.onclick=()=>{const n=convNew(col);if(!n)return;if(col.o.m&&col.nom===col.o.m.nom)col.nom=n.nom;col.o.m=MC.clean(n);MC_SEL=null;save();close();render()};
    const im=m.querySelector('#mimp');im&&(im.onchange=async ev=>{const fl=ev.target.files[0];if(!fl)return;try{const L=mcGrab(JSON.parse(await fl.text()),[]).map(MC.clean).filter(Boolean);
     if(!L.length)throw new Error('ce fichier ne contient pas de modèle MultiConvert');mcImport(L);MC_SEL=L[0].id;draw()}catch(x){m.querySelector('#mprev').innerHTML='<b style="color:var(--ko)">❌ '+esc(x.message)+'</b>'}})}
@@ -729,7 +737,7 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
    let mm=null;if(type==='conv'){const g=colML[+(f.msel&&f.msel.value)];if(!g){m.querySelector('#mprev').innerHTML='<b style="color:var(--ko)">Choisissez ou importez un modèle.</b>';return}
     if(!f.src.value){m.querySelector('#msrc').innerHTML='<b style="color:var(--ko)">Ajoutez d\'abord une colonne temps, distance ou nombre dans ce cycle.</b>';return}mm=g._k==='__cur'?null:MC.clean(g)}
     const t=col||newCol(c,type);t.nom=f.nom.value.trim();if(tr)ctFill(c,t,tr,pupils());if(gg&&gg.id!=='__cur'){t.o.g=gClean(gg);t.o.gid=gg.id}CE_SEL=null;t.cat=f.cat.value;const o=t.o;
-   if(type==='conv'){if(mm)o.m=mm;o.src=f.src.value;o.moy=!!(f.moy&&f.moy.checked);MC_SEL=null}
+   if(type==='conv'){if(mm)o.m=mm;o.src=f.src.value;o.moy=!!(f.moy&&f.moy.checked);o.adapt=[...m.querySelectorAll('[name=adapt]:checked')].map(x=>x.value);MC_SEL=null}
    ['liste','unite','max','best','op','f','vu','dist'].forEach(k=>{if(f[k])o[k]=f[k].value.trim()});if(f.coef)o.coef=f.coef.value.trim()===''?1:gN(f.coef.value);if(f.dec)o.dec=+f.dec.value||0;
    if(type==='calcul'){const sel=[...m.querySelectorAll('[name=ref]:checked')].map(x=>x.value);o.refs=[...order.filter(x=>sel.includes(x)),...sel.filter(x=>!order.includes(x))]}
    if(!col){s.cols.push(t);s.fold=false}save();close();render()};

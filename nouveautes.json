@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.20.1",
+  "date": "2026-12-04",
+  "titre": "Liste des colonnes allégée",
+  "items": [
+   "Bouton « ＋ » d'une séance : les colonnes de base déjà présentes (Appel, Oubli de tenue, Infirmerie, Dispense, Comportement) ne sont plus proposées. Si l'une d'elles a été supprimée de la séance, elle reste proposée pour pouvoir la remettre."
+  ]
+ },
+ {
   "v": "0.20.0",
   "date": "2026-12-03",
   "titre": "Colonne Lancers (LancerPerf)",

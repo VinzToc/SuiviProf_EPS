@@ -778,7 +778,7 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
    ...src.map(g=>Object.assign({},g,{lab:(g.src==='CompEval'?'CompEval · ':'Importée · ')+g.nom+(g.activite?' ('+g.activite+')':'')+(col&&g.id===col.o.gid?' — version à jour':'')})),...(src.length?[]:[gEx()])];
    if(CE_SEL==null)CE_SEL=colGL[0]?.id}
   modal(`<h3>${col?'Modifier la colonne':'Ajouter une colonne'} <span class="help">${esc(frD(s.date))}</span></h3>
-  ${col?`<p class="help">Type : ${T(col).i} ${T(col).l} · code <span class="code">${col.code}</span></p>`:`<div class="tg">${Object.entries(TYPES).filter(([k])=>k!=='lancers').map(([k,t])=>`<button type="button" data-ty="${k}" class="${k===type?'on':''}">${t.i} ${t.l}</button>`).join('')}</div>`}
+  ${col?`<p class="help">Type : ${T(col).i} ${T(col).l} · code <span class="code">${col.code}</span></p>`:`<div class="tg">${Object.entries(TYPES).filter(([k])=>k!=='lancers'&&!(MARK.includes(k)&&s.cols.some(x=>x.type===k))).map(([k,t])=>`<button type="button" data-ty="${k}" class="${k===type?'on':''}">${t.i} ${t.l}</button>`).join('')}</div>`}
   <form id="f"><label>Nom de la colonne<input name="nom" required value="${esc(col?.type===type?col.nom:TYPES[type].l)}"></label>
   <label>Catégorie pour le bilan<select name="cat">${CATS.map(k=>`<option ${k===(col?.type===type?col.cat:TYPES[type].cat)?'selected':''}>${k}</option>`).join('')}</select></label>
   ${opts(o)}

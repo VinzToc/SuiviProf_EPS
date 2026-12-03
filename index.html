@@ -116,6 +116,7 @@ td.fut,.fut>small,.fut .fold{opacity:.45}.sh.fut>b{color:rgba(156,242,201,.5)}
 .gc i{width:9px;height:18px;border-radius:3px;border:1px solid rgba(255,255,255,.3);flex:none}.gc b{margin-left:5px;white-space:nowrap;color:var(--c3)}
 .gc.tq{gap:3px;min-width:150px}.gc.tq i{width:auto;height:auto;min-width:28px;padding:1px 4px;font-style:normal;font-weight:800;text-align:center;line-height:1.05;background:rgba(61,139,255,.16);border-color:rgba(61,139,255,.5)}
 .gc.tq i small{display:block;font-size:.56rem;font-weight:600;opacity:.75}.gc.tq b{color:#ffcc1a;font-weight:900}.tq0{opacity:.45;padding:0 8px}
+.gc.tq i.ep{background:rgba(46,204,113,.18);border-color:rgba(46,204,113,.55)}.gc.tq i.en{background:rgba(255,120,80,.16);border-color:rgba(255,120,80,.5)}
 .tqbig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}.tqbig span{display:grid;justify-items:center;padding:10px 4px;border-radius:12px;background:rgba(61,139,255,.16);border:1px solid rgba(61,139,255,.45);font-size:1.6rem;font-weight:900}
 .tqbig span small{font-size:.66rem;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.06em}.tqbig .rk{background:rgba(255,204,26,.16);border-color:rgba(255,204,26,.55);color:#ffcc1a}
 #mo:has(.gt){width:min(980px,100%)}
@@ -235,6 +236,7 @@ const TYPES={
  calcul:{l:'Calcul',i:'🧮',cat:'Performance',k:'calc'},
  texte:{l:'Texte / observation',i:'📝',cat:'Observation',k:'text'},
  grille:{l:'Grille CompEval',i:'🧩',cat:'Évaluation',k:'grid'},
+  lancers:{l:'Lancers (LancerPerf)',n:'Lancers',i:'🎯',cat:'Observation',k:'lanc'},
   tournoi:{l:'Tournoi CreaTournoi',n:'Tournoi',i:'🏆',cat:'Observation',k:'tour'},
  conv:{l:'Conversion MultiConvert',n:'Conversion',i:'🔁',cat:'Performance',k:'conv'}};
 const CATS=['Assiduité','Tenue','Infirmerie','Dispense','Comportement','Organisation','Performance','Évaluation','Observation'];
@@ -354,6 +356,15 @@ function tourModal(col,eid){const c=cy(),v=raw(c,col,eid),e=E.find(x=>x.id===eid
  ${v.d&&v.d.length?`<table class="gt"><thead><tr><th>Phase</th><th>Adversaire</th><th>Score</th><th></th></tr></thead><tbody>${v.d.map(x=>`<tr><td>${esc(x[4]||'')}</td><td>${esc(x[0])}</td><td>${esc(x[1])} – ${esc(x[2])}</td><td>${x[3]==='V'?'✅':x[3]==='N'?'➖':'❌'}</td></tr>`).join('')}</tbody></table>`:'<p class="help">Aucun match joué.</p>'}`:'<p class="help">Pas de résultat pour cet élève dans ce tournoi (élève non reconnu ou absent du tournoi).</p>'}
  <div class="bar"><button type="button" class="btn b s" id="ctr">🔄 Actualiser depuis CreaTournoi</button><span class="sp"></span><button type="button" class="btn r" data-m="close">Fermer</button></div><p class="help" id="ctm"></p>`,m=>{
   m.querySelector('#ctr').onclick=()=>{const t=ctList().find(x=>x.tid===col.o.tid);if(!t){m.querySelector('#ctm').textContent='Tournoi introuvable dans CreaTournoi sur cet appareil.';return}const n=ctFill(c,col,t,pupils());save();close();render()}})}
+/* Colonne « Lancers » (envoyée par LancerPerf Prof) : {m: M3, p: prévision de M3 (projet), e: écart M3 − projet, n: note /20, b: meilleur lancer}. Informative, hors moyennes. */
+const lf=(x,d=2)=>x==null||!isFinite(x)?'–':(Math.round(x*10**d)/10**d).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const lsg=x=>x==null||!isFinite(x)?'–':(x>0?'+':'')+lf(x);
+const lancTxt=v=>v?`M3 ${lf(v.m)} m${v.p?` · projet ${lf(v.p)} m · écart ${lsg(v.e)} m`:' · pas de projet'} · note ${lf(v.n,1)} / 20`:'';
+function lancModal(col,eid){const c=cy(),v=raw(c,col,eid),e=E.find(x=>x.id===eid);
+ modal(`<h3>🎯 ${esc(col.nom)}</h3><p class="help">${esc(e?e.nom.toUpperCase()+' '+e.prenom:'')}${col.o.date?' · '+esc(frD(col.o.date)):''}</p>
+ ${v?`<div class="tqbig"><span><small>M3</small>${lf(v.m)}</span><span><small>Projet</small>${v.p?lf(v.p):'–'}</span><span><small>Écart</small>${v.p?lsg(v.e):'–'}</span><span class="rk"><small>Note /20</small>${lf(v.n,1)}</span></div>${v.b?`<p>Meilleur lancer : ${lf(v.b)} m</p>`:''}`:'<p class="help">Pas de résultat pour cet élève.</p>'}
+ <p class="help">M3 = moyenne des trois meilleures performances. Écart = M3 − projet (prévision de l'élève). Colonne envoyée par LancerPerf, non comptée dans les moyennes.</p>
+ <div class="bar"><span class="sp"></span><button type="button" class="btn r" data-m="close">Fermer</button></div>`)}
 const CE_KEY='compeval_v1';let CE_IMP=[],CE_SEL=null;
 const gN=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
 const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h||'')?h:'#888888';
@@ -416,7 +427,7 @@ function mcImport(L){let st=null;try{st=JSON.parse(localStorage.getItem(MC.KEY)|
 /* Valeur lisible d'une cellule (bilan, fiche, export) */
 function txt(c,s,col,eid){const t=T(col),v=raw(c,col,eid);
  if(col.type==='dispense'){const x=v||dispAuto(eid,s.date);return x?t.lab[x]:''}
- if(t.k==='cycle')return v?t.lab[v]:'';if(t.k==='toggle')return v?t.lab:'';if(t.k==='grid')return gTxt(col,v);if(t.k==='tour')return tourTxt(v);
+ if(t.k==='cycle')return v?t.lab[v]:'';if(t.k==='toggle')return v?t.lab:'';if(t.k==='grid')return gTxt(col,v);if(t.k==='tour')return tourTxt(v);if(t.k==='lanc')return lancTxt(v);
  if(NUMK.includes(t.k))return fmt(col,numv(c,col,eid));return v||''}
 
 /* ───── Rendu général ───── */
@@ -471,7 +482,7 @@ function renderCycle(){const c=cy(),L=pupils(),v=$('#view');
  fitGrid()}
 
 function txtShort(c,s,col,eid){const t=T(col),v=raw(c,col,eid);if(col.type==='dispense'){return v||dispAuto(eid,s.date)}
- if(t.k==='cycle')return v||'';if(t.k==='toggle')return v?t.i:'';if(t.k==='text')return v?'📝':'';if(t.k==='tour')return v?`${v.j}J ${v.g}G ${v.a}A · ${v.r||'–'}`:'';if(t.k==='grid'){const x=numv(c,col,eid);return x==null?(gHas(v)?'🧩':''):fmt(col,x)}return txt(c,s,col,eid)}
+ if(t.k==='cycle')return v||'';if(t.k==='toggle')return v?t.i:'';if(t.k==='text')return v?'📝':'';if(t.k==='tour')return v?`${v.j}J ${v.g}G ${v.a}A · ${v.r||'–'}`:'';if(t.k==='lanc')return v?`M3 ${lf(v.m)}${v.p?' P'+lf(v.p)+' É'+lsg(v.e):''} · ${lf(v.n,1)}`:'';if(t.k==='grid'){const x=numv(c,col,eid);return x==null?(gHas(v)?'🧩':''):fmt(col,x)}return txt(c,s,col,eid)}
 
 function cell(c,s,col,e,j){const t=T(col),v=raw(c,col,e.id),b=(j?'':'sg')+(MARK.includes(col.type)?' mk':''),da=`data-c="${col.id}" data-e="${esc(e.id)}"`;
  if(t.k==='cycle'){let x=v||'',auto='';if(col.type==='dispense'&&!v){x=dispAuto(e.id,s.date);if(x)auto=' auto'}
@@ -479,6 +490,7 @@ function cell(c,s,col,e,j){const t=T(col),v=raw(c,col,e.id),b=(j?'':'sg')+(MARK.
  if(t.k==='toggle')return `<td class="${b}"><button class="ck ${v?'vX':''}" data-a="tog" ${da} title="${esc(t.l)}">${v?t.on:''}</button></td>`;
  if(t.k==='select'){const o=(col.o.liste||'').split(',').map(x=>x.trim()).filter(Boolean);
   return `<td class="${b}"><select class="in" data-a="sel" ${da}><option value=""></option>${o.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select></td>`}
+ if(t.k==='lanc'){if(!v)return `<td class="${b}"><button class="gc tq" data-a="lanc" ${da} title="Pas de résultat"><span class="tq0">—</span></button></td>`;return `<td class="${b}"><button class="gc tq" data-a="lanc" ${da} title="${esc(lancTxt(v))}"><i><small>M3</small>${lf(v.m)}</i>${v.p?`<i><small>Prév</small>${lf(v.p)}</i><i class="${v.e>=0?'ep':'en'}"><small>Écart</small>${lsg(v.e)}</i>`:''}<b>${lf(v.n,1)}</b></button></td>`}
  if(t.k==='tour'){if(!v)return `<td class="${b}"><button class="gc tq" data-a="tour" ${da} title="Pas de résultat"><span class="tq0">—</span></button></td>`;return `<td class="${b}"><button class="gc tq" data-a="tour" ${da} title="${esc(tourTxt(v))}"><i><small>J</small>${v.j|0}</i><i><small>G</small>${v.g|0}</i><i><small>Arb</small>${v.a|0}</i><b>${esc(v.r||'–')}</b></button></td>`}
   if(t.k==='conv'&&col.o.direct){const x=convShow(c,col,e.id),pv=convSrcV(c,col,e.id);return `<td class="${b}"><button class="gc mcb" data-a="mcs" ${da} title="Évaluer sur l'échelle du barème « ${esc(col.o.m?col.o.m.nom:'')} »">${x?`<b>${esc(x)}</b>${pv!=null?`<small>${esc(MC.fmtIn(MC.inType(col.o.m),pv))}</small>`:''}`:'<span class="help">📏 évaluer</span>'}</button></td>`}
   if(t.k==='conv'){const x=convShow(c,col,e.id);return `<td class="${b} calc" data-calc="${col.id}" data-e="${esc(e.id)}"${x==='⚥ ?'?' title="Sexe de l\'élève inconnu : importez dans le portail l\'export Pronote avec la colonne Sexe"':''}>${esc(x)}</td>`}
@@ -737,6 +749,7 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
    <p class="help">${ceGrids().some(g=>g.src==='CompEval')?'Grilles lues dans CompEval sur cet appareil.':'Aucune grille CompEval trouvée sur cet appareil : ouvrez SuiviProf et CompEval depuis MesAppsEPS Prof (même adresse), ou importez une grille exportée depuis CompEval (.json).'} La grille est copiée dans la colonne : modifier ou supprimer la grille dans CompEval ne change pas les évaluations déjà faites.</p>
    <label>Coefficient dans la moyenne<input name="coef" inputmode="decimal" value="${esc(o.coef??1)}"></label>
    <label class="btn r s" style="display:inline-block">📂 Importer une grille (.json)<input type="file" accept=".json,application/json" hidden id="gimp"></label>`}
+  if(type==='lancers')return `<p class="help">Colonne créée par <b>LancerPerf Prof</b> (onglet Bilan → « Envoyer dans SuiviProf ») : M3, projet de l'élève, écart et note de la séance. Elle est informative (hors moyennes) ; renvoyez-la depuis LancerPerf pour la mettre à jour.</p>`;
   if(type==='tournoi'){const L=ctList();return L.length?`<label>Tournoi CreaTournoi<select name="tsel">${L.map((x,i)=>`<option value="${i}" ${col&&col.o.tid===x.tid?'selected':''}>${esc((x.date?frD(x.date)+' · ':'')+x.nom+' ('+(x.fmt||'')+')')}</option>`).join('')}</select></label><div id="tprev" class="help"></div>
     <p class="help">Colonne informative (non comptée dans les moyennes) : matchs joués, gagnés, arbitrés et classement de chaque élève. Le classement dépend de la formule : Ch championnat (classement général), P poules seules (classement dans la poule), Pf poules + phase finale (place finale), Ed élimination directe (tour atteint). Elle se met à jour toute seule quand le tournoi change dans CreaTournoi.</p>`:`<p class="help">Aucun tournoi CreaTournoi trouvé sur cet appareil : ouvrez CreaTournoi depuis MesAppsEPS Prof (même adresse vinztoc.github.io), créez le tournoi, puis revenez ici. Vous pouvez aussi l'envoyer depuis CreaTournoi (onglet Classement → Envoyer dans SuiviProf).</p>`}
   if(type==='conv'){const R=others(),nw=col&&col.type==='conv'?convNew(col):null;
@@ -765,7 +778,7 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
    ...src.map(g=>Object.assign({},g,{lab:(g.src==='CompEval'?'CompEval · ':'Importée · ')+g.nom+(g.activite?' ('+g.activite+')':'')+(col&&g.id===col.o.gid?' — version à jour':'')})),...(src.length?[]:[gEx()])];
    if(CE_SEL==null)CE_SEL=colGL[0]?.id}
   modal(`<h3>${col?'Modifier la colonne':'Ajouter une colonne'} <span class="help">${esc(frD(s.date))}</span></h3>
-  ${col?`<p class="help">Type : ${T(col).i} ${T(col).l} · code <span class="code">${col.code}</span></p>`:`<div class="tg">${Object.entries(TYPES).map(([k,t])=>`<button type="button" data-ty="${k}" class="${k===type?'on':''}">${t.i} ${t.l}</button>`).join('')}</div>`}
+  ${col?`<p class="help">Type : ${T(col).i} ${T(col).l} · code <span class="code">${col.code}</span></p>`:`<div class="tg">${Object.entries(TYPES).filter(([k])=>k!=='lancers').map(([k,t])=>`<button type="button" data-ty="${k}" class="${k===type?'on':''}">${t.i} ${t.l}</button>`).join('')}</div>`}
   <form id="f"><label>Nom de la colonne<input name="nom" required value="${esc(col?.type===type?col.nom:TYPES[type].l)}"></label>
   <label>Catégorie pour le bilan<select name="cat">${CATS.map(k=>`<option ${k===(col?.type===type?col.cat:TYPES[type].cat)?'selected':''}>${k}</option>`).join('')}</select></label>
   ${opts(o)}
@@ -1046,6 +1059,7 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  if(a==='grid')return gridModal(col,b.dataset.e);
  if(a==='mcs')return mcsModal(col,b.dataset.e);
   if(a==='tour')return tourModal(col,b.dataset.e);
+  if(a==='lanc')return lancModal(col,b.dataset.e);
  if(a==='addcol')return colModal(s);if(a==='col')return colModal(s,col);if(a==='smenu')return seanceModal(s);
  if(a==='fold'){s.fold=!folded(s);save();return render()}
  if(a==='allp'){pupils().forEach(p=>{if(!raw(c,col,p.id))setVal(p.id,col.id,'P')});return render()}

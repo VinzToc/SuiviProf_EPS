@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.20.0",
+  "date": "2026-12-03",
+  "titre": "Colonne Lancers (LancerPerf)",
+  "items": [
+   "Nouveau type de colonne « Lancers » envoyé par LancerPerf Prof : M3 (moyenne des 3 meilleurs lancers), projet de l'élève, écart avec ce projet et note /20, sous forme de pastilles. Colonne informative, hors moyennes."
+  ]
+ },
+ {
   "v": "0.19.4",
   "date": "2026-12-03",
   "titre": "Génération des séances confirmée",

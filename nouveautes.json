@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.20.3",
+  "date": "2026-12-04",
+  "titre": "Barèmes MultiConvert",
+  "items": [
+   "Les colonnes MultiConvert s'appellent désormais « Barème » partout (nom par défaut d'une nouvelle colonne, aide, description dans le portail). Les colonnes déjà créées gardent leur nom."
+  ]
+ },
+ {
   "v": "0.20.2",
   "date": "2026-12-04",
   "titre": "Barème MultiConvert",

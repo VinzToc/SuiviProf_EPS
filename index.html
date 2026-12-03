@@ -142,6 +142,8 @@ th.cv{white-space:normal;width:1%}th.cv .ch{display:block;min-width:76px;max-wid
 .gn{font-size:.95rem;margin:10px 0 4px}
 .ci{display:block;font-size:1.6rem;line-height:1.15;margin:0 auto 3px;text-align:center;font-style:normal}
 .mt td{white-space:normal}.mt th small{color:var(--mut);font-weight:600}textarea.app{width:100%;min-width:260px;min-height:54px;font-size:14px;padding:6px 8px;resize:vertical;line-height:1.35}
+.gp{text-align:center}.gp .dl{text-align:left;margin:10px 0 6px}.gpi{font-size:2.8rem;line-height:1;margin:4px 0 6px;animation:gpop .35s ease-out}.gpn{font-size:1rem;margin:4px 0}
+@keyframes gpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}@media (prefers-reduced-motion:reduce){.gpi{animation:none}}
 .btn.fd{display:block;margin:4px auto 2px;width:100%;min-height:36px;background:linear-gradient(135deg,#1976d2,#16b3a8 60%,#34c759);box-shadow:0 3px 10px #16b3a840;font-size:.82rem}
 th.cur{box-shadow:inset 0 -3px 0 var(--c1)}th.sh.cur.fut{box-shadow:inset 0 -3px 0 var(--c2)}th.sh.cur.fut b::after{content:' ● prochaine séance';color:#6fb7ff}th.sh.cur b::after{content:' ● séance en cours';color:var(--c1);font-size:.7rem;font-weight:800}.ann{opacity:.4;text-decoration:line-through}th.today{box-shadow:inset 0 -3px 0 var(--ok)}
 .og{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}.og .card{margin:0}
@@ -892,6 +894,17 @@ async function demo(){const N=[['ELEVE1','Prénom1','F'],['ELEVE2','Prénom2','F
   const cr={id:uid(),jour:dow(d(0)),hd:'10:00',hf:'12:00',sem:'AB'};K.org={cren:[cr],eval:'T'};c.du=d(14);c.au=d(-25);c.cren=[cr.id];[s1,s2,s3].forEach(s=>{s.cren=cr.id;s.heure='10:00';s.gen=1});FER=WK=null;generate(cl,c)}
  save();close();render()}
 
+/* Fenêtre « tâche réalisée » après la génération des séances */
+function genPopup(cl,n,ad,rm,det){const no=KL(cl).cycles.filter(c=>!(c.du&&c.au&&c.cren&&c.cren.length));
+ modal(`<div class="gp"><div class="gpi">${n?'✅':'⚠️'}</div><h3>${n?'Séances générées':'Aucune séance générée'}</h3><p class="help" style="margin:0 0 8px">${esc(cl)}</p>
+ ${n?`<p class="gpn"><b>${ad}</b> séance(s) ajoutée(s) · <b>${rm}</b> retirée(s) · ${n} cycle(s)</p>
+ <table class="dl">${det.map(x=>`<tr><td><b>${esc(cyName(x.c))}</b><br><span class="help">${esc(frD(x.c.du))} → ${esc(frD(x.c.au))}</span></td><td style="text-align:right;white-space:nowrap"><b>${x.nb}</b> séance(s)${x.r.add?`<br><span class="help">+${x.r.add} ajoutée(s)</span>`:''}${x.r.rm?`<br><span class="help">−${x.r.rm} retirée(s)</span>`:''}${x.sk?`<br><span class="help">${x.sk} date(s) sans cours</span>`:''}</td></tr>`).join('')}</table>
+ <p class="help">Les séances déjà saisies sont conservées. Vacances, jours fériés et périodes interruptives sont exclus.</p>
+ ${no.length?`<p class="help" style="color:#ffb020">⚠ Non générés faute de dates ou de créneaux : ${esc(no.map(c=>c.nom).join(', '))}</p>`:''}`
+ :`<p>Aucun cycle de cette classe n'a à la fois des dates de début et de fin et au moins un créneau.</p>`}
+ <div class="bar" style="justify-content:center"><button class="btn r" data-m="close">Fermer</button>${n?`<button class="btn" id="gpc">📒 Ouvrir le carnet de ${esc(cl)}</button>`:''}</div></div>`,
+ m=>{const b=m.querySelector('#gpc');if(b)b.onclick=()=>{close();S.classe=cl;AUTO=true;S.view='';save();render();scrollTo(0,0)}})}
+
 /* ───── Page Organisation annuelle ───── */
 function renderOrg(){const o=O(),cls=allCls(),oc=orgCl(),v=$('#view');v.dataset.cy='';const K=oc?KL(oc):{cycles:[]},co=oc?CO(oc):{cren:[],eval:'T'};
  const fer=[...ferMap()].filter(([d])=>d>=o.debut&&d<=o.fin&&dow(d)%6).sort((a,b)=>a[0].localeCompare(b[0]));
@@ -952,8 +965,9 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-o]
  else if(a==='int-rm')o.inter.splice(+b.dataset.i,1);
  else if(a==='flip'){const m=b.dataset.m,i=o.flip.indexOf(m);if(i<0)o.flip.push(m);else o.flip.splice(i,1)}
  else if(a==='rep')repartir(Math.max(1,+$('#nrep').value||3),oc);
- else if(a==='gen'){let ad=0,rm=0,n=0;FER=WK=null;for(const c of K.cycles)if(c.du&&c.au&&c.cren?.length){const r=generate(oc,c);ad+=r.add;rm+=r.rm;n++}
-  OM=n?`✅ ${n} cycle(s) : ${ad} séance(s) ajoutée(s), ${rm} retirée(s). Les séances déjà saisies sont conservées.`:'⚠ Aucun cycle avec des dates et des créneaux'}
+ else if(a==='gen'){let ad=0,rm=0,n=0;const det=[];FER=WK=null;for(const c of K.cycles)if(c.du&&c.au&&c.cren?.length){const r=generate(oc,c);ad+=r.add;rm+=r.rm;n++;det.push({c,r,nb:c.seances.filter(x=>!x.annulee).length,sk:slots(oc,c.du,c.au,c.cren).skip.length})}
+  OM=n?`✅ ${n} cycle(s) : ${ad} séance(s) ajoutée(s), ${rm} retirée(s). Les séances déjà saisies sont conservées.`:'⚠ Aucun cycle avec des dates et des créneaux';
+  save();render();return genPopup(oc,n,ad,rm,det)}
  save();render()});
 $('#view').addEventListener('submit',e=>{if(e.target.id!=='fint')return;e.preventDefault();const f=e.target;
  O().inter.push({id:uid(),nom:f.nom.value.trim(),du:f.du.value,au:f.au.value<f.du.value?f.du.value:f.au.value,classes:[...f.querySelectorAll('[name=cl]:checked')].map(x=>x.value)});OM='✅ Période ajoutée : pensez à régénérer les séances';save();render()});

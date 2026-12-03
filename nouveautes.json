@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.19.4",
+  "date": "2026-12-03",
+  "titre": "Génération des séances confirmée",
+  "items": [
+   "Organisation annuelle : après « Générer les séances », une fenêtre confirme la tâche avec le détail par cycle (séances créées, ajoutées, retirées, dates sans cours) et propose d'ouvrir directement le carnet de la classe."
+  ]
+ },
+ {
   "v": "0.19.3",
   "date": "2026-12-02",
   "titre": "Colonnes ajustées à leur contenu",

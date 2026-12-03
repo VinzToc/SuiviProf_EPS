@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.20.2",
+  "date": "2026-12-04",
+  "titre": "Barème MultiConvert",
+  "items": [
+   "Bouton « ＋ » d'une séance : le type de colonne « Conversion MultiConvert » s'appelle désormais « Barème MultiConvert »."
+  ]
+ },
+ {
   "v": "0.20.1",
   "date": "2026-12-04",
   "titre": "Liste des colonnes allégée",

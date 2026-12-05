@@ -1,10 +1,11 @@
 [
  {
-  "v": "0.20.8",
+  "v": "0.20.9",
   "date": "2026-12-05",
-  "titre": "Barème : performance et note",
+  "titre": "Colonne Barème : la note seule",
   "items": [
-   "Colonnes Barème MultiConvert : chaque case affiche la performance de l'élève et la note obtenue côte à côte (ex. « 3:56 │ 14,5 »), que la performance vienne d'une autre colonne ou de la saisie directe sur l'échelle."
+   "Colonnes Barème MultiConvert reliées à une colonne de performance : la case n'affiche de nouveau que la note, la performance restant dans sa propre colonne éditable juste à côté (pas de doublon).",
+   "En saisie directe sur l'échelle (📏), la case continue d'indiquer la note et, en petit, la performance."
   ]
  },
  {

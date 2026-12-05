@@ -133,9 +133,6 @@ td.fut,.fut>small,.fut .fold{opacity:.45}.sh.fut>b{color:rgba(156,242,201,.5)}
 .mcb{min-width:96px;justify-content:center}
 /* Colonnes ajoutées à une séance (toutes sauf les 5 colonnes de base) : l'en-tête passe à la ligne, la largeur suit le contenu des cellules */
 th.cv{white-space:normal;width:1%}th.cv .ch{display:block;min-width:76px;max-width:124px;margin:0 auto;overflow-wrap:break-word;hyphens:manual}.mcb small{color:var(--mut);font-weight:600;margin-left:4px}
-/* case Barème : performance + note */
-td.cvc{white-space:nowrap}.cvp{display:inline-block;min-width:3.2em;text-align:right;color:var(--mut);font-weight:600;font-size:.82rem;padding-right:7px;margin-right:7px;border-right:1px solid rgba(255,255,255,.14)}.cvp:empty{display:none}.cvn{color:var(--c3);font-weight:800}
-.mcb .cvp{margin-left:0}
 @media(max-width:600px){.mcsm{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}}
 .gt{border-collapse:separate;border-spacing:4px;width:100%;font-size:.8rem}
 .gt th{background:rgba(255,255,255,.07);padding:6px 8px;border-radius:8px;white-space:normal;text-align:left;font-size:.78rem;min-width:110px}
@@ -433,9 +430,6 @@ function convVal(c,col,eid,d=0){const m=col.o.m;if(!m||d>8)return null;const x=c
 /* sexe de l'élève : table choisie à la main dans MultiConvert (o.sx), sinon fiche du portail */
 function sxOf(col,eid){const o=(col.o.sx||{})[eid];if(o)return o;const e=E.find(z=>z.id===eid);return e&&e.sexe||''}
 const noSex=(col,eid)=>col.o.m&&col.o.m.kind==='bareme'&&col.o.m.bareme.sexe&&!isAd(col,eid)&&!sxOf(col,eid);
-/* Case Barème : performance (à gauche, discrète) + note (à droite, en gras), comme une case à plusieurs éléments */
-function convCell(c,col,eid){const x=convShow(c,col,eid),pv=convSrcV(c,col,eid);if(!x&&pv==null)return'';
- const pf=pv!=null&&col.o.m?MC.fmtIn(MC.inType(col.o.m),pv):'';return `<span class="cvp">${esc(pf)}</span><b class="cvn">${esc(x||'–')}</b>`}
 function convShow(c,col,eid){const v=convVal(c,col,eid);if(v!=null)return fmt(col,v)+(isAd(col,eid)?' ᴬ':'');return noSex(col,eid)&&convSrcV(c,col,eid)!=null?'⚥ ?':''}
 /* Version plus récente du modèle dans MultiConvert (même navigateur) */
 function convNew(col){if(!col.o.m)return null;const n=MC.list().find(x=>x.id===col.o.m.id);return n&&(n.maj||0)>(col.o.m.maj||0)&&JSON.stringify(n)!==JSON.stringify(MC.clean(col.o.m))?n:null}
@@ -514,8 +508,8 @@ function cell(c,s,col,e,j){const t=T(col),v=raw(c,col,e.id),b=(j?'':'sg')+(MARK.
   return `<td class="${b}"><select class="in" data-a="sel" ${da}><option value=""></option>${o.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select></td>`}
  if(t.k==='lanc'){if(!v)return `<td class="${b}"><button class="gc tq" data-a="lanc" ${da} title="Pas de résultat"><span class="tq0">—</span></button></td>`;return `<td class="${b}"><button class="gc tq" data-a="lanc" ${da} title="${esc(lancTxt(v))}"><i><small>M3</small>${lf(v.m)}</i>${v.p?`<i><small>Prév</small>${lf(v.p)}</i><i class="${v.e>=0?'ep':'en'}"><small>Écart</small>${lsg(v.e)}</i>`:''}<b>${lf(v.n,1)}</b></button></td>`}
  if(t.k==='tour'){if(!v)return `<td class="${b}"><button class="gc tq" data-a="tour" ${da} title="Pas de résultat"><span class="tq0">—</span></button></td>`;return `<td class="${b}"><button class="gc tq" data-a="tour" ${da} title="${esc(tourTxt(v))}"><i><small>J</small>${v.j|0}</i><i><small>G</small>${v.g|0}</i><i><small>Arb</small>${v.a|0}</i><b>${esc(v.r||'–')}</b></button></td>`}
-  if(t.k==='conv'&&col.o.direct){const x=convShow(c,col,e.id),pv=convSrcV(c,col,e.id);return `<td class="${b}"><button class="gc mcb" data-a="mcs" ${da} title="Évaluer sur l'échelle du barème « ${esc(col.o.m?col.o.m.nom:'')} »">${x||pv!=null?convCell(c,col,e.id):'<span class="help">📏 évaluer</span>'}</button></td>`}
-  if(t.k==='conv'){const x=convShow(c,col,e.id);return `<td class="${b} cvc" data-calc="${col.id}" data-e="${esc(e.id)}"${x==='⚥ ?'?' title="Sexe de l\'élève inconnu : importez dans le portail l\'export Pronote avec la colonne Sexe"':' title="Performance · note du barème"'}>${convCell(c,col,e.id)}</td>`}
+  if(t.k==='conv'&&col.o.direct){const x=convShow(c,col,e.id),pv=convSrcV(c,col,e.id);return `<td class="${b}"><button class="gc mcb" data-a="mcs" ${da} title="Évaluer sur l'échelle du barème « ${esc(col.o.m?col.o.m.nom:'')} »">${x?`<b>${esc(x)}</b>${pv!=null?`<small>${esc(MC.fmtIn(MC.inType(col.o.m),pv))}</small>`:''}`:'<span class="help">📏 évaluer</span>'}</button></td>`}
+  if(t.k==='conv'){const x=convShow(c,col,e.id);return `<td class="${b} calc" data-calc="${col.id}" data-e="${esc(e.id)}"${x==='⚥ ?'?' title="Sexe de l\'élève inconnu : importez dans le portail l\'export Pronote avec la colonne Sexe"':''}>${esc(x)}</td>`}
   if(t.k==='grid'){const g=col.o.g,sc=gHas(v)?gScore(g,v):null;return `<td class="${b}"><button class="gc" data-a="grid" ${da} title="Évaluer avec la grille « ${esc(g.nom)} »">${g.items.map((it,i)=>{const j=v&&(v.c||[])[i],lv=j!=null&&g.niveaux[j];return `<i style="${lv?'background:'+hexOk(lv.couleur)+';border-color:'+hexOk(lv.couleur):''}"></i>`}).join('')}<b>${sc&&sc.n?esc(fmt(col,sc.note)):'Évaluer'}</b>${v&&v.com?'💬':''}</button></td>`}
  if(t.k==='calc')return `<td class="${b} calc" data-calc="${col.id}" data-e="${esc(e.id)}">${esc(fmt(col,calc(c,col,e.id)))}</td>`;
  if(t.k==='text')return `<td class="${b}"><input class="in tx" data-a="in" ${da} value="${esc(v||'')}" title="${esc(v||'')}"></td>`;
@@ -530,7 +524,7 @@ function foot(c,L){return `<td class="st0">Classe</td><td class="st1"></td>`+c.s
   else{const ns=L.map(e=>numv(c,col,e.id)).filter(v=>v!=null);if(ns.length){const m=ns.reduce((a,b)=>a+b,0)/ns.length,bs=bestDir(col)==='min'?Math.min(...ns):Math.max(...ns);x=`moy ${fmt(col,m)}<br>meill. ${fmt(col,bs)}`}}
   return `<td class="${j?'':'sg'}${MARK.includes(col.type)?' mk':''}">${typeof x==='string'&&x.includes('<br>')?x:esc(x)}</td>`}).join('')).join('')}
 
-function refreshLive(){const c=cy(),L=pupils();document.querySelectorAll('[data-calc]').forEach(td=>{const col=allCols(c).find(x=>x.col.id===td.dataset.calc)?.col;if(col){if(col.type==='conv')td.innerHTML=convCell(c,col,td.dataset.e);else td.textContent=fmt(col,calc(c,col,td.dataset.e))}});
+function refreshLive(){const c=cy(),L=pupils();document.querySelectorAll('[data-calc]').forEach(td=>{const col=allCols(c).find(x=>x.col.id===td.dataset.calc)?.col;if(col)td.textContent=col.type==='conv'?convShow(c,col,td.dataset.e):fmt(col,calc(c,col,td.dataset.e))});
  const f=$('#tf');if(f)f.innerHTML=foot(c,L)}
 
 /* ───── Bilan de la classe ───── */

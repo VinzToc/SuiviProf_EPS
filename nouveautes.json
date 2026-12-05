@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.20.10",
+  "date": "2026-12-05",
+  "titre": "Import CoordoEPS",
+  "items": [
+   "Organisation annuelle : le bouton d'import s'appelle désormais « 📥 Importer mon fichier d'organisation depuis CoordoEPS »."
+  ]
+ },
+ {
   "v": "0.20.9",
   "date": "2026-12-05",
   "titre": "Colonne Barème : la note seule",

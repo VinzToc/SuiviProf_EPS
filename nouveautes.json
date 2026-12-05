@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.20.7",
+  "date": "2026-12-05",
+  "titre": "Sexe des élèves",
+  "items": [
+   "Carnet et bilan : une petite icône ♀ (fille) ou ♂ (garçon) s'affiche devant le nom de chaque élève, d'après la colonne Sexe de l'export Pronote. Sans sexe renseigné, aucune icône."
+  ]
+ },
+ {
   "v": "0.20.6",
   "date": "2026-12-05",
   "titre": "Bulle d'aide à la saisie",

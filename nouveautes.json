@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.20.5",
+  "date": "2026-12-05",
+  "titre": "Temps de vitesse au centième",
+  "items": [
+   "Colonne Temps : nouveau réglage « Format de saisie ». En « Vitesse : secondes et centièmes », 5,66 · 5:66 · 5'66 · 5\"66 ou simplement 566 donnent 5,66 s ; 1:05,34 donne 1 min 05 s 34. L'affichage est toujours au centième.",
+   "Le format « Durée » (demi-fond, natation…) reste celui par défaut : 6:05 = 6 min 05 s.",
+   "Le format se règle à l'ajout de la colonne ou en touchant son titre ; les temps déjà saisis sont conservés."
+  ]
+ },
+ {
   "v": "0.20.4",
   "date": "2026-12-05",
   "titre": "Saisie des temps",

@@ -335,6 +335,15 @@ const crLab=c=>`${JOURS[c.jour]} ${c.hd}–${c.hf}${c.sem==='AB'?'':' · sem. '+
 const parseNum=s=>{const n=parseFloat(String(s).replace(',','.'));return isFinite(n)?n:null};
 function parseT(s){s=String(s).replace(/\s+/g,'').replace(/s$/i,'');if(!s)return null;s=s.replace(/,/g,'.').replace(/[’']/g,':').replace(/["”″]/g,'.').replace(/m(in)?/i,':').replace(/s/i,'.').replace(/\.+$/,'');
  const p=s.split(':');if(p.some(x=>x!==''&&!/^\d*\.?\d*$/.test(x)))return null;if(p.slice(1).some(x=>parseFloat(x)>=60))return null;const v=p.reduce((a,x)=>a*60+(parseFloat(x)||0),0);return isFinite(v)?v:null}
+/* Colonne Temps au format « vitesse » (o.fmt='cc') : secondes et centièmes. Un seul séparateur (5:66 · 5'66 · 5"66 · 5,66) = virgule
+   des secondes ; deux séparateurs (1:05,34 · 1'05"34) = minutes, secondes, centièmes ; 3 ou 4 chiffres sans séparateur = centièmes
+   (566 = 5,66 s · 1234 = 12,34 s) ; 1 ou 2 chiffres = secondes entières. Affichage toujours au centième. */
+const isCC=col=>col.type==='temps'&&col.o&&col.o.fmt==='cc';
+function parseTC(col,str){if(!isCC(col))return parseT(str);const x=String(str).replace(/\s+/g,'').replace(/s$/i,'');if(!x)return null;
+ const n=(x.match(/[:'’"”″,.]/g)||[]).length;if(n===1){const m=x.replace(/[:'’"”″,.]/,'.');return/^\d*\.\d{1,3}$|^\d+\.$/.test(m)?parseFloat(m):null}
+ if(n===0)return/^\d{1,2}$/.test(x)?parseFloat(x):/^\d{3,4}$/.test(x)?parseFloat(x)/100:null;return parseT(x)}
+function fmtTC(col,v){if(!isCC(col))return fmtT(v);if(v==null||!isFinite(v))return'';const c=Math.round(v*100),m=Math.floor(c/6000),r=((c-m*6000)/100).toFixed(2).replace('.',',');
+ return m?`${m}:${r.padStart(5,'0')}`:`${r} s`}
 /* Temps affiché sans décimales inutiles : 6:06 · 6:06,4 · 1:23,45 · 12,5 s (virgule française, relu par parseT) */
 const fmtT=v=>{if(v==null||!isFinite(v))return'';const c=Math.round(v*100),m=Math.floor(c/6000),r=(c-m*6000)/100;let[i,d]=r.toFixed(2).replace(/\.?0+$/,'').split('.');
  return m?`${m}:${i.padStart(2,'0')}${d?','+d:''}`:`${i}${d?','+d:''} s`};
@@ -388,7 +397,7 @@ const gHas=v=>v&&((v.c||[]).some(x=>x!=null)||v.com);
 function gTxt(col,v){if(!gHas(v))return'';const g=col.o.g,sc=gScore(g,v);
  const lv=g.items.map((it,i)=>{const j=(v.c||[])[i];return j!=null&&g.niveaux[j]?`${it.nom} : ${g.niveaux[j].nom}`:''}).filter(Boolean);
  return[sc.n?`${fmt(col,sc.note)} (${sc.n}/${sc.tot} compétences)`:'',lv.join(' ; '),v.com||''].filter(Boolean).join(' — ')}
-function fmt(col,v){if(v==null||v==='')return'';if(col.type==='conv')return col.o.m?MC.fmt(col.o.m,v):'';if(col.type==='grille')return(Math.round(v*100)/100).toLocaleString('fr-FR')+'/'+gN(col.o.g?.sur||20);if(col.type==='temps'||(col.type==='calcul'&&col.o.unite==='temps'))return fmtT(v);
+function fmt(col,v){if(v==null||v==='')return'';if(col.type==='conv')return col.o.m?MC.fmt(col.o.m,v):'';if(col.type==='grille')return(Math.round(v*100)/100).toLocaleString('fr-FR')+'/'+gN(col.o.g?.sur||20);if(col.type==='temps')return fmtTC(col,v);if(col.type==='calcul'&&col.o.unite==='temps')return fmtT(v);
  const d=col.type==='calcul'?(col.o.dec??2):(col.o.dec??2),n=Math.round(v*10**d)/10**d;
  const u=col.type==='calcul'?col.o.unite:col.o.unite;return n.toLocaleString('fr-FR')+(u&&u!=='temps'?' '+u:'')+(col.o.max?' /'+col.o.max:'')}
 function numv(c,col,eid,d=0){if(col.type==='calcul')return calc(c,col,eid,d);if(col.type==='conv')return convVal(c,col,eid,d);if(col.type==='grille'){const v=raw(c,col,eid);return v&&(v.c||[]).some(x=>x!=null)?gScore(col.o.g,v).note:null}const v=raw(c,col,eid);return typeof v==='number'?v:null}
@@ -499,8 +508,8 @@ function cell(c,s,col,e,j){const t=T(col),v=raw(c,col,e.id),b=(j?'':'sg')+(MARK.
   if(t.k==='grid'){const g=col.o.g,sc=gHas(v)?gScore(g,v):null;return `<td class="${b}"><button class="gc" data-a="grid" ${da} title="Évaluer avec la grille « ${esc(g.nom)} »">${g.items.map((it,i)=>{const j=v&&(v.c||[])[i],lv=j!=null&&g.niveaux[j];return `<i style="${lv?'background:'+hexOk(lv.couleur)+';border-color:'+hexOk(lv.couleur):''}"></i>`}).join('')}<b>${sc&&sc.n?esc(fmt(col,sc.note)):'Évaluer'}</b>${v&&v.com?'💬':''}</button></td>`}
  if(t.k==='calc')return `<td class="${b} calc" data-calc="${col.id}" data-e="${esc(e.id)}">${esc(fmt(col,calc(c,col,e.id)))}</td>`;
  if(t.k==='text')return `<td class="${b}"><input class="in tx" data-a="in" ${da} value="${esc(v||'')}" title="${esc(v||'')}"></td>`;
- const shown=v==null?'':col.type==='temps'?fmtT(v):String(v).replace('.',',');
- return `<td class="${b}"><input class="in" inputmode="decimal" data-a="in" ${da} value="${esc(shown)}" placeholder="${col.type==='temps'?'m:ss · s,cc':esc(col.o.unite||'')}"${col.type==='temps'?' title="Exemples : 6:05 = 6 min 05 s · 5,66 ou 5&quot;66 = 5 s 66 centièmes"':''}></td>`}
+ const shown=v==null?'':col.type==='temps'?fmtTC(col,v):String(v).replace('.',',');
+ return `<td class="${b}"><input class="in" inputmode="decimal" data-a="in" ${da} value="${esc(shown)}" placeholder="${isCC(col)?'s,cc':col.type==='temps'?'m:ss · s,cc':esc(col.o.unite||'')}"${isCC(col)?' title="Vitesse : 5,66 · 5:66 · 5&quot;66 = 5 s 66 centièmes · 1:05,34 = 1 min 05 s 34"':col.type==='temps'?' title="Exemples : 6:05 = 6 min 05 s · 5,66 ou 5&quot;66 = 5 s 66 centièmes"':''}></td>`}
 
 function foot(c,L){return `<td class="st0">Classe</td><td class="st1"></td>`+c.seances.map(s=>folded(s)||!s.cols.length?'<td class="sg"></td>':s.cols.map((col,j)=>{const t=T(col);let x='';
   if(t.k==='cycle'){const n={};L.forEach(e=>{const v=raw(c,col,e.id)||(col.type==='dispense'?dispAuto(e.id,s.date):'');if(v)n[v]=(n[v]||0)+1});x=t.st.filter(k=>n[k]).map(k=>k+n[k]).join(' ')}
@@ -741,7 +750,8 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
  const opts=o=>{const t=TYPES[type];
   if(type==='equipe')return `<label>Équipes proposées (séparées par des virgules)<input name="liste" value="${esc(o.liste||'A,B,C,D')}"></label>`;
   if(type==='distance'||type==='nombre')return `<label>Unité<input name="unite" value="${esc(o.unite??t.u)}" placeholder="m, pts, rép…"></label>${type==='nombre'?`<label>Sur (facultatif, ex : 20 pour une note)<input name="max" inputmode="decimal" value="${esc(o.max||'')}"></label><label>Coefficient dans la moyenne (si « Sur » est renseigné)<input name="coef" inputmode="decimal" value="${esc(o.coef??1)}"></label>`:''}<label>Meilleure valeur<select name="best"><option value="max">la plus grande</option><option value="min" ${o.best==='min'?'selected':''}>la plus petite</option></select></label>`;
-  if(type==='temps')return `<p class="help">Saisie libre : 6:05 (6 min 05 s) · 1:23,4 · 1'23"4 · 83,4 (secondes) · 5,66 ou 5"66 (5 s 66 centièmes). Après « : », les secondes vont de 00 à 59. Le plus petit temps est retenu comme meilleur.</p><label>Meilleure valeur<select name="best"><option value="min">le plus petit temps</option><option value="max" ${o.best==='max'?'selected':''}>le plus grand temps (gainage…)</option></select></label>`;
+  if(type==='temps')return `<label>Format de saisie<select name="fmt"><option value="">Durée : minutes et secondes (6:05)</option><option value="cc" ${o.fmt==='cc'?'selected':''}>Vitesse : secondes et centièmes (5,66)</option></select></label>
+   <p class="help">Durée : 6:05 (6 min 05 s) · 1:23,4 · 83,4 (secondes) · 5,66 ou 5"66 pour des centièmes ; après « : », les secondes vont de 00 à 59.<br>Vitesse : 5,66 · 5:66 · 5'66 · 5"66 · 566 = 5 s 66 centièmes ; 1:05,34 = 1 min 05 s 34 ; affichage toujours au centième. Le plus petit temps est retenu comme meilleur.</p><label>Meilleure valeur<select name="best"><option value="min">le plus petit temps</option><option value="max" ${o.best==='max'?'selected':''}>le plus grand temps (gainage…)</option></select></label>`;
   if(type==='calcul'){const R=others();return `<label>Opération<select name="op">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${o.op===k?'selected':''}>${v}</option>`).join('')}</select></label><label id="vuw">Unité de vitesse<select name="vu"><option value="kmh">km/h (kilomètres par heure)</option><option value="ms" ${o.vu==='ms'?'selected':''}>m/s (mètres par seconde)</option></select><span class="help" id="vuh">Cochez la colonne distance (m) puis la colonne temps, dans cet ordre.</span></label><label id="dw">Distance parcourue (m)<input name="dist" inputmode="decimal" value="${esc(o.dist??'')}" placeholder="ex : 1000"></label>
    <div id="rf"><label>Colonnes utilisées <span class="help">(dans l'ordre de sélection pour progression et vitesse)</span></label><div class="refs">${R.length?R.map(x=>`<label class="chk"><input type="checkbox" name="ref" value="${x.col.code}" ${(o.refs||[]).includes(x.col.code)?'checked':''}> <span class="code">${x.col.code}</span> S${x.si+1} · ${esc(frD(x.s.date))} · ${T(x.col).i} ${esc(x.col.nom)}</label>`).join(''):'<p class="help">Aucune colonne numérique dans ce cycle pour l\'instant.</p>'}</div></div>
    <div id="fl"><label>Formule<input name="f" value="${esc(o.f||'')}" placeholder="ex : c6/100  ou  (c3+c4)/2"></label><p class="help">Utilisez les codes des colonnes du cycle (${R.map(x=>x.col.code).join(', ')||'aucune'}) et + − * / ( ) min max round abs sqrt pow. Décimales avec un point.</p></div>
@@ -820,7 +830,7 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
     if(!f.src.value||(f.src.value==='__direct'&&g.kind!=='bareme')){m.querySelector('#msrc').innerHTML='<b style="color:var(--ko)">'+(f.src.value==='__direct'?'La saisie directe est réservée aux barèmes : choisissez une colonne source.':'Ajoutez d\'abord une colonne temps, distance ou nombre dans ce cycle.')+'</b>';return}mm=g._k==='__cur'?null:MC.clean(g)}
     const t=col||newCol(c,type);t.nom=f.nom.value.trim();if(tr)ctFill(c,t,tr,pupils());if(gg&&gg.id!=='__cur'){t.o.g=gClean(gg);t.o.gid=gg.id}CE_SEL=null;t.cat=f.cat.value;const o=t.o;
    if(type==='conv'){if(mm)o.m=mm;o.direct=f.src.value==='__direct';o.src=o.direct?'':f.src.value;o.moy=!!(f.moy&&f.moy.checked);o.adapt=[...m.querySelectorAll('[name=adapt]:checked')].map(x=>x.value);MC_SEL=null}
-   ['liste','unite','max','best','op','f','vu','dist'].forEach(k=>{if(f[k])o[k]=f[k].value.trim()});if(f.coef)o.coef=f.coef.value.trim()===''?1:gN(f.coef.value);if(f.dec)o.dec=+f.dec.value||0;
+   ['liste','unite','max','best','op','f','vu','dist','fmt'].forEach(k=>{if(f[k])o[k]=f[k].value.trim()});if(f.coef)o.coef=f.coef.value.trim()===''?1:gN(f.coef.value);if(f.dec)o.dec=+f.dec.value||0;
    if(type==='calcul'){const sel=[...m.querySelectorAll('[name=ref]:checked')].map(x=>x.value);o.refs=[...order.filter(x=>sel.includes(x)),...sel.filter(x=>!order.includes(x))]}
    if(!col){s.cols.push(t);s.fold=false}save();close();render()};
   if(col){const mv=d=>{const i=s.cols.indexOf(col),j=i+d;if(j<0||j>=s.cols.length)return;[s.cols[i],s.cols[j]]=[s.cols[j],s.cols[i]];save();render()};
@@ -1071,9 +1081,9 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
 $('#view').addEventListener('change',e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=cy(),col=allCols(c).find(x=>x.col.id===b.dataset.c)?.col;if(!col)return;
  if(b.dataset.a==='sel')setVal(b.dataset.e,col.id,b.value);
  else{const t=T(col);if(t.k==='text')setVal(b.dataset.e,col.id,b.value.trim());
-  else{const v=b.value.trim()===''?null:col.type==='temps'?parseT(b.value):parseNum(b.value);
-   if(b.value.trim()&&v==null){b.style.borderColor='var(--ko)';if(col.type==='temps'){$('#st').style.color='var(--ko)';$('#st').textContent=`⚠ « ${b.value.trim()} » : temps non reconnu. Après « : », les secondes vont de 00 à 59 (6:05). Pour 5 s 66 centièmes, tapez 5,66 ou 5"66.`}return}if(col.type==='temps')$('#st').textContent='';b.style.borderColor='';setVal(b.dataset.e,col.id,v);
-   if(v!=null)b.value=col.type==='temps'?fmtT(v):String(v).replace('.',',');mcSend(c,col,b.dataset.e,v)}}
+  else{const v=b.value.trim()===''?null:col.type==='temps'?parseTC(col,b.value):parseNum(b.value);
+   if(b.value.trim()&&v==null){b.style.borderColor='var(--ko)';if(col.type==='temps'){$('#st').style.color='var(--ko)';$('#st').textContent=isCC(col)?`⚠ « ${b.value.trim()} » : temps non reconnu. Format vitesse : secondes et centièmes (5,66 · 5:66 · 5"66) ou 1:05,34 pour 1 min 05 s 34.`:`⚠ « ${b.value.trim()} » : temps non reconnu. Après « : », les secondes vont de 00 à 59 (6:05). Pour 5 s 66 centièmes, tapez 5,66 ou 5"66, ou réglez la colonne au format « Vitesse ».`}return}if(col.type==='temps')$('#st').textContent='';b.style.borderColor='';setVal(b.dataset.e,col.id,v);
+   if(v!=null)b.value=col.type==='temps'?fmtTC(col,v):String(v).replace('.',',');mcSend(c,col,b.dataset.e,v)}}
  refreshLive()});
 $('#view').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const td=e.target.closest('td'),tr=td.parentElement,i=[...tr.children].indexOf(td);
  const nx=(e.shiftKey?tr.previousElementSibling:tr.nextElementSibling)?.children[i]?.querySelector('input');e.target.blur();nx&&nx.focus()});

@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.20.8",
+  "date": "2026-12-05",
+  "titre": "Barème : performance et note",
+  "items": [
+   "Colonnes Barème MultiConvert : chaque case affiche la performance de l'élève et la note obtenue côte à côte (ex. « 3:56 │ 14,5 »), que la performance vienne d'une autre colonne ou de la saisie directe sur l'échelle."
+  ]
+ },
+ {
   "v": "0.20.7",
   "date": "2026-12-05",
   "titre": "Sexe des élèves",

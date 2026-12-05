@@ -1,5 +1,13 @@
 [
  {
+  "v": "0.20.6",
+  "date": "2026-12-05",
+  "titre": "Bulle d'aide à la saisie",
+  "items": [
+   "Carnet : en touchant une case Temps, Distance ou Nombre, une petite bulle rappelle le format attendu (durée 6:05, vitesse 5,66 ou 566, unité, note sur…) et les raccourcis Entrée / Maj+Entrée. Elle fonctionne aussi sur tablette et téléphone."
+  ]
+ },
+ {
   "v": "0.20.5",
   "date": "2026-12-05",
   "titre": "Temps de vitesse au centième",

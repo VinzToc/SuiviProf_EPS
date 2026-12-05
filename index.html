@@ -145,6 +145,8 @@ th.cv{white-space:normal;width:1%}th.cv .ch{display:block;min-width:76px;max-wid
 .mt td{white-space:normal}.mt th small{color:var(--mut);font-weight:600}textarea.app{width:100%;min-width:260px;min-height:54px;font-size:14px;padding:6px 8px;resize:vertical;line-height:1.35}
 .gp{text-align:center}.gp .dl{text-align:left;margin:10px 0 6px}.gpi{font-size:2.8rem;line-height:1;margin:4px 0 6px;animation:gpop .35s ease-out}.gpn{font-size:1rem;margin:4px 0}
 @keyframes gpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}@media (prefers-reduced-motion:reduce){.gpi{animation:none}}
+#tip{position:fixed;z-index:45;max-width:min(320px,calc(100vw - 16px));background:#0b2840;border:1.5px solid var(--c1);color:var(--tx);font-size:.8rem;line-height:1.4;padding:8px 11px;border-radius:11px;box-shadow:0 10px 26px #000b;pointer-events:none}
+#tip b{color:var(--c3)}#tip span{display:block;margin-top:4px;color:var(--mut);font-size:.72rem}
 .btn.fd{display:block;margin:4px auto 2px;width:100%;min-height:36px;background:linear-gradient(135deg,#1976d2,#16b3a8 60%,#34c759);box-shadow:0 3px 10px #16b3a840;font-size:.82rem}
 th.cur{box-shadow:inset 0 -3px 0 var(--c1)}th.sh.cur.fut{box-shadow:inset 0 -3px 0 var(--c2)}th.sh.cur.fut b::after{content:' ● prochaine séance';color:#6fb7ff}th.sh.cur b::after{content:' ● séance en cours';color:var(--c1);font-size:.7rem;font-weight:800}.ann{opacity:.4;text-decoration:line-through}th.today{box-shadow:inset 0 -3px 0 var(--ok)}
 .og{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}.og .card{margin:0}
@@ -1085,6 +1087,22 @@ $('#view').addEventListener('change',e=>{const b=e.target.closest('[data-a]');if
    if(b.value.trim()&&v==null){b.style.borderColor='var(--ko)';if(col.type==='temps'){$('#st').style.color='var(--ko)';$('#st').textContent=isCC(col)?`⚠ « ${b.value.trim()} » : temps non reconnu. Format vitesse : secondes et centièmes (5,66 · 5:66 · 5"66) ou 1:05,34 pour 1 min 05 s 34.`:`⚠ « ${b.value.trim()} » : temps non reconnu. Après « : », les secondes vont de 00 à 59 (6:05). Pour 5 s 66 centièmes, tapez 5,66 ou 5"66, ou réglez la colonne au format « Vitesse ».`}return}if(col.type==='temps')$('#st').textContent='';b.style.borderColor='';setVal(b.dataset.e,col.id,v);
    if(v!=null)b.value=col.type==='temps'?fmtTC(col,v):String(v).replace('.',',');mcSend(c,col,b.dataset.e,v)}}
  refreshLive()});
+/* Bulle d'aide à la saisie : s'affiche sous la case active (temps, distance, nombre) — utile aussi sur tablette et téléphone */
+const TIP=document.createElement('div');TIP.id='tip';TIP.hidden=true;TIP.setAttribute('role','tooltip');document.body.appendChild(TIP);
+function tipFor(col){if(col.type==='temps')return isCC(col)
+  ?`⚡ <b>Vitesse</b> · secondes et centièmes<br><b>5,66</b> · 5:66 · 5"66 · <b>566</b> → 5,66 s<br>1:05,34 → 1 min 05 s 34`
+  :`⏱️ <b>Durée</b> · minutes et secondes<br><b>6:05</b> → 6 min 05 s · 1:23,4 · 83,4 (en secondes)<br>Secondes de 00 à 59 · centièmes : 5,66 ou 5"66`;
+ if(col.type==='distance'||col.type==='nombre'){const u=col.o.unite,mx=gN(col.o.max);return`🔢 <b>Nombre</b>${u?' en <b>'+esc(u)+'</b>':''}${mx>0?' · sur <b>'+mx+'</b>':''}<br>Virgule ou point : 12,5 ou 12.5`}
+ return''}
+function tipShow(inp){const c=cy(),col=c&&allCols(c).find(x=>x.col.id===inp.dataset.c)?.col,h=col?tipFor(col):'';if(!h){TIP.hidden=true;return}
+ TIP.innerHTML=h+'<span>Entrée : élève suivant · Maj+Entrée : précédent</span>';TIP.hidden=false;
+ const r=inp.getBoundingClientRect(),w=TIP.offsetWidth,hh=TIP.offsetHeight,nb=($('#bnav')||{}).offsetHeight||0;
+ TIP.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+ const below=r.bottom+8+hh<innerHeight-nb;TIP.style.top=(below?r.bottom+8:r.top-hh-8)+'px';TIP.classList.toggle('up',!below)}
+$('#view').addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input.in[data-a=in]'))tipShow(t);else TIP.hidden=true});
+$('#view').addEventListener('focusout',()=>{setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('input.in[data-a=in]')))TIP.hidden=true},0)});
+$('#view').addEventListener('scroll',()=>{const a=document.activeElement;if(!TIP.hidden&&a&&a.matches('input.in[data-a=in]'))tipShow(a)},true);
+addEventListener('resize',()=>{TIP.hidden=true});
 $('#view').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const td=e.target.closest('td'),tr=td.parentElement,i=[...tr.children].indexOf(td);
  const nx=(e.shiftKey?tr.previousElementSibling:tr.nextElementSibling)?.children[i]?.querySelector('input');e.target.blur();nx&&nx.focus()});
 $('#cls').onchange=e=>{S.classe=e.target.value;AUTO=true;save();render()};

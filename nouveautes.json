@@ -1,5 +1,15 @@
 [
  {
+  "v": "0.20.4",
+  "date": "2026-12-05",
+  "titre": "Saisie des temps",
+  "items": [
+   "Colonnes Temps : un temps comme « 5:66 » n'est plus converti en silence en 6:06 ; après « : », les secondes doivent aller de 00 à 59. Sinon la case passe en rouge avec un message d'aide.",
+   "Pour un temps court en centièmes, tapez 5,66 ou 5\"66 (5 s 66 centièmes) ; l'indication grisée de la case le rappelle (m:ss · s,cc).",
+   "Les temps s'affichent sans décimales inutiles : 6:05 (et non plus 6:05.00), 6:05,4, 12,35 s."
+  ]
+ },
+ {
   "v": "0.20.3",
   "date": "2026-12-04",
   "titre": "Barèmes MultiConvert",

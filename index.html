@@ -333,9 +333,11 @@ const crLab=c=>`${JOURS[c.jour]} ${c.hd}–${c.hf}${c.sem==='AB'?'':' · sem. '+
 
 /* ───── Nombres, temps, calculs ───── */
 const parseNum=s=>{const n=parseFloat(String(s).replace(',','.'));return isFinite(n)?n:null};
-function parseT(s){s=String(s).trim();if(!s)return null;s=s.replace(/,/g,'.').replace(/[’']/g,':').replace(/["”″]/g,'.').replace(/m(in)?/i,':').replace(/s/i,'.').replace(/\.+$/,'');
- const p=s.split(':');if(p.some(x=>x!==''&&!/^\d*\.?\d*$/.test(x)))return null;const v=p.reduce((a,x)=>a*60+(parseFloat(x)||0),0);return isFinite(v)?v:null}
-const fmtT=v=>{const m=Math.floor(v/60),r=v-m*60;return m?`${m}:${r.toFixed(2).padStart(5,'0')}`:`${r.toFixed(2)} s`};
+function parseT(s){s=String(s).replace(/\s+/g,'').replace(/s$/i,'');if(!s)return null;s=s.replace(/,/g,'.').replace(/[’']/g,':').replace(/["”″]/g,'.').replace(/m(in)?/i,':').replace(/s/i,'.').replace(/\.+$/,'');
+ const p=s.split(':');if(p.some(x=>x!==''&&!/^\d*\.?\d*$/.test(x)))return null;if(p.slice(1).some(x=>parseFloat(x)>=60))return null;const v=p.reduce((a,x)=>a*60+(parseFloat(x)||0),0);return isFinite(v)?v:null}
+/* Temps affiché sans décimales inutiles : 6:06 · 6:06,4 · 1:23,45 · 12,5 s (virgule française, relu par parseT) */
+const fmtT=v=>{if(v==null||!isFinite(v))return'';const c=Math.round(v*100),m=Math.floor(c/6000),r=(c-m*6000)/100;let[i,d]=r.toFixed(2).replace(/\.?0+$/,'').split('.');
+ return m?`${m}:${i.padStart(2,'0')}${d?','+d:''}`:`${i}${d?','+d:''} s`};
 /* ───── Grilles CompEval : lues dans le navigateur (même adresse vinztoc.github.io) ou importées (.json exporté par CompEval) ───── */
 /* ───── Tournois CreaTournoi : résultats publiés par CreaTournoi (clé creatournoi_resultats_v1, même adresse vinztoc.github.io).
    Colonne informative : 4 cases (joués, gagnés, arbitrés, classement), non comptée dans les moyennes. Mise à jour automatique quand le tournoi change. ───── */
@@ -498,7 +500,7 @@ function cell(c,s,col,e,j){const t=T(col),v=raw(c,col,e.id),b=(j?'':'sg')+(MARK.
  if(t.k==='calc')return `<td class="${b} calc" data-calc="${col.id}" data-e="${esc(e.id)}">${esc(fmt(col,calc(c,col,e.id)))}</td>`;
  if(t.k==='text')return `<td class="${b}"><input class="in tx" data-a="in" ${da} value="${esc(v||'')}" title="${esc(v||'')}"></td>`;
  const shown=v==null?'':col.type==='temps'?fmtT(v):String(v).replace('.',',');
- return `<td class="${b}"><input class="in" inputmode="decimal" data-a="in" ${da} value="${esc(shown)}" placeholder="${col.type==='temps'?'m:ss':esc(col.o.unite||'')}"></td>`}
+ return `<td class="${b}"><input class="in" inputmode="decimal" data-a="in" ${da} value="${esc(shown)}" placeholder="${col.type==='temps'?'m:ss · s,cc':esc(col.o.unite||'')}"${col.type==='temps'?' title="Exemples : 6:05 = 6 min 05 s · 5,66 ou 5&quot;66 = 5 s 66 centièmes"':''}></td>`}
 
 function foot(c,L){return `<td class="st0">Classe</td><td class="st1"></td>`+c.seances.map(s=>folded(s)||!s.cols.length?'<td class="sg"></td>':s.cols.map((col,j)=>{const t=T(col);let x='';
   if(t.k==='cycle'){const n={};L.forEach(e=>{const v=raw(c,col,e.id)||(col.type==='dispense'?dispAuto(e.id,s.date):'');if(v)n[v]=(n[v]||0)+1});x=t.st.filter(k=>n[k]).map(k=>k+n[k]).join(' ')}
@@ -739,7 +741,7 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
  const opts=o=>{const t=TYPES[type];
   if(type==='equipe')return `<label>Équipes proposées (séparées par des virgules)<input name="liste" value="${esc(o.liste||'A,B,C,D')}"></label>`;
   if(type==='distance'||type==='nombre')return `<label>Unité<input name="unite" value="${esc(o.unite??t.u)}" placeholder="m, pts, rép…"></label>${type==='nombre'?`<label>Sur (facultatif, ex : 20 pour une note)<input name="max" inputmode="decimal" value="${esc(o.max||'')}"></label><label>Coefficient dans la moyenne (si « Sur » est renseigné)<input name="coef" inputmode="decimal" value="${esc(o.coef??1)}"></label>`:''}<label>Meilleure valeur<select name="best"><option value="max">la plus grande</option><option value="min" ${o.best==='min'?'selected':''}>la plus petite</option></select></label>`;
-  if(type==='temps')return `<p class="help">Saisie libre : 1:23.4 · 1'23"4 · 83,4 (secondes). Le plus petit temps est retenu comme meilleur.</p><label>Meilleure valeur<select name="best"><option value="min">le plus petit temps</option><option value="max" ${o.best==='max'?'selected':''}>le plus grand temps (gainage…)</option></select></label>`;
+  if(type==='temps')return `<p class="help">Saisie libre : 6:05 (6 min 05 s) · 1:23,4 · 1'23"4 · 83,4 (secondes) · 5,66 ou 5"66 (5 s 66 centièmes). Après « : », les secondes vont de 00 à 59. Le plus petit temps est retenu comme meilleur.</p><label>Meilleure valeur<select name="best"><option value="min">le plus petit temps</option><option value="max" ${o.best==='max'?'selected':''}>le plus grand temps (gainage…)</option></select></label>`;
   if(type==='calcul'){const R=others();return `<label>Opération<select name="op">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${o.op===k?'selected':''}>${v}</option>`).join('')}</select></label><label id="vuw">Unité de vitesse<select name="vu"><option value="kmh">km/h (kilomètres par heure)</option><option value="ms" ${o.vu==='ms'?'selected':''}>m/s (mètres par seconde)</option></select><span class="help" id="vuh">Cochez la colonne distance (m) puis la colonne temps, dans cet ordre.</span></label><label id="dw">Distance parcourue (m)<input name="dist" inputmode="decimal" value="${esc(o.dist??'')}" placeholder="ex : 1000"></label>
    <div id="rf"><label>Colonnes utilisées <span class="help">(dans l'ordre de sélection pour progression et vitesse)</span></label><div class="refs">${R.length?R.map(x=>`<label class="chk"><input type="checkbox" name="ref" value="${x.col.code}" ${(o.refs||[]).includes(x.col.code)?'checked':''}> <span class="code">${x.col.code}</span> S${x.si+1} · ${esc(frD(x.s.date))} · ${T(x.col).i} ${esc(x.col.nom)}</label>`).join(''):'<p class="help">Aucune colonne numérique dans ce cycle pour l\'instant.</p>'}</div></div>
    <div id="fl"><label>Formule<input name="f" value="${esc(o.f||'')}" placeholder="ex : c6/100  ou  (c3+c4)/2"></label><p class="help">Utilisez les codes des colonnes du cycle (${R.map(x=>x.col.code).join(', ')||'aucune'}) et + − * / ( ) min max round abs sqrt pow. Décimales avec un point.</p></div>
@@ -1070,7 +1072,7 @@ $('#view').addEventListener('change',e=>{const b=e.target.closest('[data-a]');if
  if(b.dataset.a==='sel')setVal(b.dataset.e,col.id,b.value);
  else{const t=T(col);if(t.k==='text')setVal(b.dataset.e,col.id,b.value.trim());
   else{const v=b.value.trim()===''?null:col.type==='temps'?parseT(b.value):parseNum(b.value);
-   if(b.value.trim()&&v==null){b.style.borderColor='var(--ko)';return}b.style.borderColor='';setVal(b.dataset.e,col.id,v);
+   if(b.value.trim()&&v==null){b.style.borderColor='var(--ko)';if(col.type==='temps'){$('#st').style.color='var(--ko)';$('#st').textContent=`⚠ « ${b.value.trim()} » : temps non reconnu. Après « : », les secondes vont de 00 à 59 (6:05). Pour 5 s 66 centièmes, tapez 5,66 ou 5"66.`}return}if(col.type==='temps')$('#st').textContent='';b.style.borderColor='';setVal(b.dataset.e,col.id,v);
    if(v!=null)b.value=col.type==='temps'?fmtT(v):String(v).replace('.',',');mcSend(c,col,b.dataset.e,v)}}
  refreshLive()});
 $('#view').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const td=e.target.closest('td'),tr=td.parentElement,i=[...tr.children].indexOf(td);

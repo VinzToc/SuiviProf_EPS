@@ -1,383 +1,390 @@
 [
- {
-  "v": "0.20.10",
-  "date": "2026-12-05",
-  "titre": "Import CoordoEPS",
-  "items": [
-   "Organisation annuelle : le bouton d'import s'appelle désormais « 📥 Importer mon fichier d'organisation depuis CoordoEPS »."
-  ]
- },
- {
-  "v": "0.20.9",
-  "date": "2026-12-05",
-  "titre": "Colonne Barème : la note seule",
-  "items": [
-   "Colonnes Barème MultiConvert reliées à une colonne de performance : la case n'affiche de nouveau que la note, la performance restant dans sa propre colonne éditable juste à côté (pas de doublon).",
-   "En saisie directe sur l'échelle (📏), la case continue d'indiquer la note et, en petit, la performance."
-  ]
- },
- {
-  "v": "0.20.7",
-  "date": "2026-12-05",
-  "titre": "Sexe des élèves",
-  "items": [
-   "Carnet et bilan : une petite icône ♀ (fille) ou ♂ (garçon) s'affiche devant le nom de chaque élève, d'après la colonne Sexe de l'export Pronote. Sans sexe renseigné, aucune icône."
-  ]
- },
- {
-  "v": "0.20.6",
-  "date": "2026-12-05",
-  "titre": "Bulle d'aide à la saisie",
-  "items": [
-   "Carnet : en touchant une case Temps, Distance ou Nombre, une petite bulle rappelle le format attendu (durée 6:05, vitesse 5,66 ou 566, unité, note sur…) et les raccourcis Entrée / Maj+Entrée. Elle fonctionne aussi sur tablette et téléphone."
-  ]
- },
- {
-  "v": "0.20.5",
-  "date": "2026-12-05",
-  "titre": "Temps de vitesse au centième",
-  "items": [
-   "Colonne Temps : nouveau réglage « Format de saisie ». En « Vitesse : secondes et centièmes », 5,66 · 5:66 · 5'66 · 5\"66 ou simplement 566 donnent 5,66 s ; 1:05,34 donne 1 min 05 s 34. L'affichage est toujours au centième.",
-   "Le format « Durée » (demi-fond, natation…) reste celui par défaut : 6:05 = 6 min 05 s.",
-   "Le format se règle à l'ajout de la colonne ou en touchant son titre ; les temps déjà saisis sont conservés."
-  ]
- },
- {
-  "v": "0.20.4",
-  "date": "2026-12-05",
-  "titre": "Saisie des temps",
-  "items": [
-   "Colonnes Temps : un temps comme « 5:66 » n'est plus converti en silence en 6:06 ; après « : », les secondes doivent aller de 00 à 59. Sinon la case passe en rouge avec un message d'aide.",
-   "Pour un temps court en centièmes, tapez 5,66 ou 5\"66 (5 s 66 centièmes) ; l'indication grisée de la case le rappelle (m:ss · s,cc).",
-   "Les temps s'affichent sans décimales inutiles : 6:05 (et non plus 6:05.00), 6:05,4, 12,35 s."
-  ]
- },
- {
-  "v": "0.20.3",
-  "date": "2026-12-04",
-  "titre": "Barèmes MultiConvert",
-  "items": [
-   "Les colonnes MultiConvert s'appellent désormais « Barème » partout (nom par défaut d'une nouvelle colonne, aide, description dans le portail). Les colonnes déjà créées gardent leur nom."
-  ]
- },
- {
-  "v": "0.20.2",
-  "date": "2026-12-04",
-  "titre": "Barème MultiConvert",
-  "items": [
-   "Bouton « ＋ » d'une séance : le type de colonne « Conversion MultiConvert » s'appelle désormais « Barème MultiConvert »."
-  ]
- },
- {
-  "v": "0.20.1",
-  "date": "2026-12-04",
-  "titre": "Liste des colonnes allégée",
-  "items": [
-   "Bouton « ＋ » d'une séance : les colonnes de base déjà présentes (Appel, Oubli de tenue, Infirmerie, Dispense, Comportement) ne sont plus proposées. Si l'une d'elles a été supprimée de la séance, elle reste proposée pour pouvoir la remettre."
-  ]
- },
- {
-  "v": "0.20.0",
-  "date": "2026-12-03",
-  "titre": "Colonne Lancers (LancerPerf)",
-  "items": [
-   "Nouveau type de colonne « Lancers » envoyé par LancerPerf Prof : M3 (moyenne des 3 meilleurs lancers), projet de l'élève, écart avec ce projet et note /20, sous forme de pastilles. Colonne informative, hors moyennes."
-  ]
- },
- {
-  "v": "0.19.4",
-  "date": "2026-12-03",
-  "titre": "Génération des séances confirmée",
-  "items": [
-   "Organisation annuelle : après « Générer les séances », une fenêtre confirme la tâche avec le détail par cycle (séances créées, ajoutées, retirées, dates sans cours) et propose d'ouvrir directement le carnet de la classe."
-  ]
- },
- {
-  "v": "0.19.3",
-  "date": "2026-12-02",
-  "titre": "Colonnes ajustées à leur contenu",
-  "items": [
-   "Toutes les colonnes ajoutées à une séance (temps, distance, note, calcul, équipe, texte, grille CompEval, conversion MultiConvert, tournoi…) : le titre passe à la ligne et la largeur de la colonne s'adapte à son contenu."
-  ]
- },
- {
-  "v": "0.19.2",
-  "date": "2026-12-02",
-  "titre": "Colonnes MultiConvert ajustées",
-  "items": [
-   "Colonnes Conversion (MultiConvert) : le titre passe à la ligne et la largeur de la colonne s'adapte à son contenu, au lieu de s'étirer sur la longueur du nom du modèle."
-  ]
- },
- {
-  "v": "0.19.1",
-  "date": "2026-12-02",
-  "titre": "Correction",
-  "items": [
-   "Fenêtre d'évaluation sur l'échelle : choisir la table Garçons / Filles / Adapté ne fait plus revenir le carnet sur le premier cycle ; à la fermeture, l'écran reste sur la séance en cours."
-  ]
- },
- {
-  "v": "0.19.0",
-  "date": "2026-12-02",
-  "titre": "Évaluer sur l'échelle du barème",
-  "items": [
-   "Colonne « 🔁 Conversion » avec un barème MultiConvert : choix « 📏 Saisie directe sur l'échelle du barème » (proposé par défaut), sans colonne source à créer.",
-   "Touchez la case d'un élève : une fenêtre s'ouvre avec l'échelle verticale du barème, comme dans l'onglet « Évaluer » de MultiConvert. Faites glisser le curseur (ou flèches haut / bas, Entrée pour l'élève suivant), ou tapez la performance exacte ; la note s'affiche aussitôt.",
-   "Table Garçons / Filles / Adapté réglable élève par élève dans la fenêtre ; ◀ Précédent / Suivant ▶ pour enchaîner la classe.",
-   "Chaque saisie est aussi enregistrée dans MultiConvert, puis dans MesAppsEPS Prof, comme pour les grilles CompEval."
-  ]
- },
- {
-  "v": "0.18.0",
-  "date": "2026-12-02",
-  "titre": "Évaluations MultiConvert",
-  "items": [
-   "Les évaluations faites dans l'onglet « Évaluer » de MultiConvert (barème, échelle curseur) se transfèrent dans la séance de même date, comme celles de CompEval : une colonne de performance et une colonne « 🔁 Conversion » qui calcule la note (comptée dans la moyenne).",
-   "Les absents et dispensés sont reportés dans les colonnes Appel et Dispense lorsqu'elles sont vides ; le barème adapté et la table choisie à la main (élève sans sexe connu) sont repris.",
-   "Sens inverse : une performance saisie dans SuiviProf dans cette colonne est recopiée dans MultiConvert, qui l'enregistre dans MesAppsEPS Prof."
-  ]
- },
- {
-  "v": "0.17.0",
-  "date": "2026-12-02",
-  "titre": "Barème adapté",
-  "items": [
-   "Colonne « 🔁 Conversion » : quand le barème MultiConvert a une table « Adapté », cochez dans la colonne les élèves qui en relèvent. Ils sont notés avec cette table, commune aux filles et aux garçons ; leur note est suivie de ᴬ.",
-   "Bouton « 🩺 Cocher les dispenses partielles et inaptitudes » : coche d'un coup les élèves qui ont une période de dispense partielle ou d'inaptitude à la date de la séance.",
-   "Une nouvelle colonne reprend la liste d'élèves en barème adapté de la dernière colonne Conversion du cycle."
-  ]
- },
- {
-  "v": "0.16.0",
-  "date": "2026-11-30",
-  "titre": "Conversions et barèmes MultiConvert",
-  "items": [
-   "Nouvelle colonne « 🔁 Conversion MultiConvert » : choisissez un modèle de l'appli MultiConvert (temps → vitesse, allure, VMA, palier → vitesse, barème de notation…) et la colonne source ; le résultat se calcule pour chaque élève.",
-   "Le modèle est copié dans la colonne. S'il a été modifié dans MultiConvert, un 🆕 apparaît sur la colonne et le bouton « Appliquer la version à jour » la met à jour.",
-   "Barèmes de notation : la note peut compter dans la moyenne, avec un coefficient. Les tables filles / garçons utilisent le sexe de l'élève venu du portail MesAppsEPS Prof (colonne Sexe de l'export Pronote).",
-   "Import d'un modèle .json directement depuis la colonne (fichier partagé par un collègue ou la bibliothèque VinzNeuron).",
-   "Colonne 🧮 Calcul → nouvelle opération « Vitesse sur une distance fixe » : une colonne temps et la distance saisie (m), résultat en km/h ou m/s."
-  ]
- },
- {
-  "v": "0.15.2",
-  "date": "2026-11-30",
-  "items": [
-   "Le portail s'appelle désormais « MesAppsEPS Prof » (textes de l'application mis à jour)."
-  ]
- },
- {
-  "v": "0.15.1",
-  "date": "2026-11-30",
-  "titre": "Vitesse en km/h ou m/s",
-  "items": [
-   "Colonne 🧮 Calcul → opération « Vitesse » : choix de l'unité, km/h ou m/s (distance en mètres ÷ temps). L'unité affichée se règle toute seule."
-  ]
- },
- {
-  "v": "0.15.0",
-  "date": "2026-11-30",
-  "titre": "Colonne « Tournoi » (CreaTournoi)",
-  "items": [
-   "Nouvelle colonne « 🏆 Tournoi CreaTournoi » : pour chaque élève, 4 cases (matchs joués, gagnés, arbitrés) et son classement, qui dépend de la formule du tournoi (Ch championnat, P poules seules, Pf poules + phase finale, Ed élimination directe).",
-   "Ajout depuis SuiviProf (＋ colonne → Tournoi CreaTournoi) ou depuis CreaTournoi (onglet Classement → Envoyer dans SuiviProf).",
-   "La colonne se met à jour toute seule quand le tournoi change dans CreaTournoi ; un appui sur la cellule affiche le détail des matchs de l'élève.",
-   "Colonne informative : elle n'entre pas dans les moyennes."
-  ]
- },
- {
-  "v": "0.14.2",
-  "date": "2026-11-30",
-  "items": [
-   "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
-  ]
- },
- {
-  "v": "0.14.1",
-  "date": "2026-11-27",
-  "items": [
-   "Module de données élèves (eps-core) harmonisé en version 2.7 : import des classes, groupes et fichiers Excel plus fiables."
-  ]
- },
- {
-  "v": "0.14.0",
-  "date": "2026-11-27",
-  "titre": "Barème des grilles CompEval",
-  "items": [
-   "Une modification de barème ou de répartition des points faite dans CompEval est maintenant reprise ici : les notes déjà saisies sont recalculées (à l'ouverture, ou aussitôt si CompEval est enregistré dans un autre onglet).",
-   "Nouveau bouton « ⚖️ Barème » dans la fenêtre d'une colonne « Grille CompEval » (appui sur l'en-tête de la colonne) : barème en % du total ou en points, note sur…, arrondi.",
-   "Le barème modifié ici s'applique à toutes les séances qui utilisent la grille et à la grille de CompEval."
-  ]
- },
- {
-  "v": "0.13.1",
-  "date": "2026-11-24",
-  "titre": "Boutons de séance plus visibles",
-  "items": [
-   "En-tête de séance : bouton « ＋ » (ajouter une colonne) sur fond bleu et bouton « ⋯ » (options de la séance) sur fond bleu-vert, bien visibles même sur les séances à venir."
-  ]
- },
- {
-  "v": "0.13.0",
-  "date": "2026-11-24",
-  "titre": "Évaluations envoyées à CompEval",
-  "items": [
-   "Une évaluation saisie avec une colonne « Grille CompEval » est maintenant recopiée dans CompEval, à la date de la séance, à chaque enregistrement (repère « ↔ CompEval » dans la fenêtre d'évaluation).",
-   "Si la grille n'existe pas dans CompEval, elle y est ajoutée. CompEval enregistre ensuite ces évaluations dans Mes Apps EPS.",
-   "Effacer une évaluation ici l'efface aussi dans CompEval."
-  ]
- },
- {
-  "v": "0.12.4",
-  "date": "2026-11-24",
-  "titre": "Évaluations reçues de CompEval",
-  "items": [
-   "CompEval peut désormais transférer ses évaluations dans la séance de même date : elles apparaissent dans une colonne « Grille CompEval » du carnet.",
-   "Si SuiviProf est ouvert dans un autre onglet pendant un transfert, le carnet se met à jour aussitôt, sans écraser les évaluations reçues."
-  ]
- },
- {
-  "v": "0.12.3",
-  "date": "2026-11-24",
-  "titre": "Noms des élèves lisibles",
-  "items": [
-   "Carnet et bilan : le nom de l'élève s'affiche sur deux lignes, NOM puis prénom, pour que les prénoms ne soient plus masqués par les noms longs.",
-   "Toutes les lignes gardent la même hauteur, quelle que soit la longueur du nom."
-  ]
- },
- {
-  "v": "0.12.2",
-  "date": "2026-11-24",
-  "titre": "Classes rattachées à des groupes",
-  "items": [
-   "Une classe dont tous les élèves sont suivis dans des groupes d'enseignement n'apparaît plus seule : ni dans la liste du carnet, ni dans l'Organisation annuelle, ni dans le choix des classes des périodes interruptives. Tout se fait dans le groupe.",
-   "Une classe dont une partie des élèves n'est dans aucun groupe reste proposée normalement.",
-   "Une classe dont le carnet contient déjà des saisies reste affichée, pour ne rien masquer."
-  ]
- },
- {
-  "v": "0.12.1",
-  "date": "2026-11-24",
-  "titre": "Groupes d'enseignement",
-  "items": [
-   "Correctif : les groupes d'enseignement retrouvent tous leurs élèves. Depuis la mise à jour du portail, un élève garde sa classe et appartient en plus à son ou ses groupes : SuiviProf en tient compte.",
-   "La liste en haut de l'écran sépare les classes et les groupes d'enseignement ; la colonne « Classe » du carnet indique la classe d'origine de chaque élève.",
-   "Import Pronote : un fichier qui réunit plusieurs classes peut être importé comme groupe d'enseignement (les élèves gardent leur classe).",
-   "Les saisies des groupes sont de nouveau envoyées à Mes Apps EPS (avec le nom du carnet)."
-  ]
- },
- {
-  "v": "0.12.0",
-  "date": "2026-11-24",
-  "titre": "Import direct des listes Pronote",
-  "items": [
-   "Nouveau bouton « 📂 Importer une liste Pronote (.csv) » sur l'écran d'accueil et dans les Réglages : SuiviProf s'utilise sans passer par le portail Mes Apps EPS.",
-   "Plusieurs fichiers peuvent être importés à la fois (un export Pronote par classe) ; un nouvel import met les élèves à jour sans créer de doublons.",
-   "Les listes importées sont aussi disponibles dans les autres applications de Mes Apps EPS ouvertes sur le même appareil."
-  ]
- },
- {
-  "v": "0.11.0",
-  "date": "2026-11-24",
-  "titre": "Moyennes, appréciations et appel « VS »",
-  "items": [
-   "Bilan : nouveau tableau « Moyennes et appréciations » pour le trimestre ou le semestre choisi (ou l'année) : moyenne de chaque cycle et moyenne de la période, calculées sur toutes les notes entre les dates de début et de fin de la période, même si elle couvre plusieurs cycles.",
-   "Notes prises en compte : grilles CompEval et colonnes « Nombre / note » ayant une valeur « Sur », ramenées sur 20, avec un coefficient réglable dans chaque colonne.",
-   "Saisie de l'appréciation du conseil de classe pour chaque élève et chaque période ; elle apparaît dans la fiche élève et remonte dans Mes Apps EPS avec la moyenne.",
-   "Appel : nouvelle option « VS » (absence saisie par la vie scolaire), comptée dans les absences et affichée à part dans le bilan.",
-   "Icônes des en-têtes de colonnes agrandies dans le carnet et le bilan ; boutons « ＋ » (ajouter une colonne) et « ⋯ » (options de la séance) plus grands et plus visibles."
-  ]
- },
- {
-  "v": "0.10.0",
-  "date": "2026-11-24",
-  "titre": "Sauvegarde du carnet plus simple",
-  "items": [
-   "Nouveau bouton « 📒 Sauvegarder le carnet » en haut de page, à côté du bouton Mes Apps EPS (plus besoin d'aller dans les réglages).",
-   "La sauvegarde contient maintenant aussi les grilles et les évaluations de CompEval : une seule restauration remet tout en place.",
-   "Le bouton se met en surbrillance orange si le carnet n'a pas été sauvegardé depuis 7 jours.",
-   "L'appareil est invité à protéger les données du carnet contre l'effacement automatique du navigateur."
-  ]
- },
- {
-  "v": "0.9.1",
-  "date": "2026-11-24",
-  "titre": "Mise à jour du 24 novembre 2026",
-  "items": [
-   "Import de la programmation d'équipe : la programmation est préparée en fin d'année avec des noms de classes prévus. Si un nom ne correspond pas à votre liste Pronote, choisissez la classe réelle dans la fenêtre d'import (le choix est retenu pour les imports suivants).",
-   "Les dates d'évaluation prévues par le coordonnateur (fin de cycle, CCF, rattrapage…) nomment automatiquement les séances correspondantes ; un titre que vous avez saisi n'est jamais remplacé."
-  ]
- },
- {
-  "v": "0.9.0",
-  "date": "2026-11-24",
-  "titre": "Mise à jour du 24 novembre 2026",
-  "items": [
-   "Nouveau type de colonne « 🧩 Grille CompEval » : ajoutez à une séance une de vos grilles d'évaluation par compétences.",
-   "Les grilles enregistrées dans CompEval sont proposées directement (applications ouvertes depuis Mes Apps EPS) ; une grille exportée de CompEval (.json) peut aussi être importée.",
-   "Touchez la case d'un élève pour l'évaluer : grille complète avec les indicateurs, note calculée comme dans CompEval, commentaire, élève précédent / suivant.",
-   "La note s'affiche dans le carnet, compte dans le bilan (performances) et remonte dans Mes Apps EPS avec le niveau atteint pour chaque compétence."
-  ]
- },
- {
-  "v": "0.8.0",
-  "date": "2026-11-24",
-  "titre": "Mise à jour du 24 novembre 2026",
-  "items": [
-   "Organisation annuelle : nouveau bouton « 📥 Importer la programmation d'équipe ». Le fichier préparé par le coordonnateur avec CoordoEPS crée le calendrier, les créneaux et les cycles de vos classes, puis génère les séances.",
-   "Choisissez votre nom : seules vos classes (et vos créneaux dans une classe partagée) sont cochées.",
-   "Un nouvel import met à jour les cycles déjà importés sans effacer les séances saisies ; vos cycles créés à la main sont conservés.",
-   "Les créneaux affichent l'installation prévue par le coordonnateur."
-  ]
- },
- {
-  "v": "0.7.1",
-  "date": "2026-11-24",
-  "titre": "Mise à jour du 24 novembre 2026",
-  "items": [
-   "Le carnet s'ouvre sur la séance du jour, ou à défaut sur la prochaine séance de la classe (signalée « prochaine séance »). La dernière séance passée n'est retenue qu'en fin d'année, quand plus aucune séance n'est à venir."
-  ]
- },
- {
-  "v": "0.7.0",
-  "date": "2026-11-24",
-  "titre": "Mise à jour du 24 novembre 2026",
-  "items": [
-   "Nouveau menu en bas de l'écran : Carnet, Bilan, Organisation annuelle et Réglages.",
-   "L'Organisation annuelle devient une page à part entière, commune à toutes les classes : calendrier, vacances, périodes et semaines A/B, puis une vue d'ensemble de toutes les classes.",
-   "Créneaux et cycles se règlent classe par classe depuis cette page, sans changer la classe affichée dans le carnet.",
-   "Le Bilan s'ouvre depuis le menu (il n'est plus un onglet à côté des cycles).",
-   "Carnet : les séances repliées ont un bouton « Déplier » bien visible ; les séances ouvertes ont un bouton « Replier ».",
-   "Le carnet s'ouvre directement sur la séance du jour, ou à défaut sur la dernière séance de la classe (dépliée et signalée « séance en cours »), à l'ouverture de l'application, au changement de classe et depuis le menu Carnet."
-  ]
- },
- {
-  "v": "0.6.5",
-  "date": "2026-11-24",
-  "titre": "Mise à jour du 24 novembre 2026",
-  "items": [
-   "Organisation annuelle : les dates des trimestres et semestres se modifient de nouveau (un clic dans ces champs renvoyait au carnet).",
-   "La page « Organisation » s'appelle désormais « Organisation annuelle »."
-  ]
- },
- {
-  "v": "0.6.4",
-  "date": "2026-11-24",
-  "titre": "Mise à jour du 24 novembre 2026",
-  "items": [
-   "Bilan : la colonne « Élève » est élargie, les noms et prénoms longs s'affichent en entier (sur deux lignes si besoin).",
-   "Correction du fonctionnement hors ligne."
-  ]
- },
- {
-  "v": "0.6.3",
-  "date": "2026-11-23",
-  "items": [
-   "Cette fenêtre « Nouveautés » s'affiche désormais à chaque mise à jour de l'application.",
-   "Page Organisation : calendrier, créneaux A/B, cycles datés et génération des séances.",
-   "Cycles par APSA et champ d'apprentissage, bilan par champ d'apprentissage.",
-   "Thème aux couleurs du logo (bleu, turquoise, vert)."
-  ],
-  "titre": "Mise à jour du 23 novembre 2026"
- }
+  {
+    "v": "0.20.11",
+    "date": "2026-12-06",
+    "items": [
+      "Nouveau bandeau en haut de l'écran : « Retour vers MesAppsEPS Prof » et « 👥 Import des élèves depuis MesAppsEPS »."
+    ]
+  },
+  {
+    "v": "0.20.10",
+    "date": "2026-12-05",
+    "titre": "Import CoordoEPS",
+    "items": [
+      "Organisation annuelle : le bouton d'import s'appelle désormais « 📥 Importer mon fichier d'organisation depuis CoordoEPS »."
+    ]
+  },
+  {
+    "v": "0.20.9",
+    "date": "2026-12-05",
+    "titre": "Colonne Barème : la note seule",
+    "items": [
+      "Colonnes Barème MultiConvert reliées à une colonne de performance : la case n'affiche de nouveau que la note, la performance restant dans sa propre colonne éditable juste à côté (pas de doublon).",
+      "En saisie directe sur l'échelle (📏), la case continue d'indiquer la note et, en petit, la performance."
+    ]
+  },
+  {
+    "v": "0.20.7",
+    "date": "2026-12-05",
+    "titre": "Sexe des élèves",
+    "items": [
+      "Carnet et bilan : une petite icône ♀ (fille) ou ♂ (garçon) s'affiche devant le nom de chaque élève, d'après la colonne Sexe de l'export Pronote. Sans sexe renseigné, aucune icône."
+    ]
+  },
+  {
+    "v": "0.20.6",
+    "date": "2026-12-05",
+    "titre": "Bulle d'aide à la saisie",
+    "items": [
+      "Carnet : en touchant une case Temps, Distance ou Nombre, une petite bulle rappelle le format attendu (durée 6:05, vitesse 5,66 ou 566, unité, note sur…) et les raccourcis Entrée / Maj+Entrée. Elle fonctionne aussi sur tablette et téléphone."
+    ]
+  },
+  {
+    "v": "0.20.5",
+    "date": "2026-12-05",
+    "titre": "Temps de vitesse au centième",
+    "items": [
+      "Colonne Temps : nouveau réglage « Format de saisie ». En « Vitesse : secondes et centièmes », 5,66 · 5:66 · 5'66 · 5\"66 ou simplement 566 donnent 5,66 s ; 1:05,34 donne 1 min 05 s 34. L'affichage est toujours au centième.",
+      "Le format « Durée » (demi-fond, natation…) reste celui par défaut : 6:05 = 6 min 05 s.",
+      "Le format se règle à l'ajout de la colonne ou en touchant son titre ; les temps déjà saisis sont conservés."
+    ]
+  },
+  {
+    "v": "0.20.4",
+    "date": "2026-12-05",
+    "titre": "Saisie des temps",
+    "items": [
+      "Colonnes Temps : un temps comme « 5:66 » n'est plus converti en silence en 6:06 ; après « : », les secondes doivent aller de 00 à 59. Sinon la case passe en rouge avec un message d'aide.",
+      "Pour un temps court en centièmes, tapez 5,66 ou 5\"66 (5 s 66 centièmes) ; l'indication grisée de la case le rappelle (m:ss · s,cc).",
+      "Les temps s'affichent sans décimales inutiles : 6:05 (et non plus 6:05.00), 6:05,4, 12,35 s."
+    ]
+  },
+  {
+    "v": "0.20.3",
+    "date": "2026-12-04",
+    "titre": "Barèmes MultiConvert",
+    "items": [
+      "Les colonnes MultiConvert s'appellent désormais « Barème » partout (nom par défaut d'une nouvelle colonne, aide, description dans le portail). Les colonnes déjà créées gardent leur nom."
+    ]
+  },
+  {
+    "v": "0.20.2",
+    "date": "2026-12-04",
+    "titre": "Barème MultiConvert",
+    "items": [
+      "Bouton « ＋ » d'une séance : le type de colonne « Conversion MultiConvert » s'appelle désormais « Barème MultiConvert »."
+    ]
+  },
+  {
+    "v": "0.20.1",
+    "date": "2026-12-04",
+    "titre": "Liste des colonnes allégée",
+    "items": [
+      "Bouton « ＋ » d'une séance : les colonnes de base déjà présentes (Appel, Oubli de tenue, Infirmerie, Dispense, Comportement) ne sont plus proposées. Si l'une d'elles a été supprimée de la séance, elle reste proposée pour pouvoir la remettre."
+    ]
+  },
+  {
+    "v": "0.20.0",
+    "date": "2026-12-03",
+    "titre": "Colonne Lancers (LancerPerf)",
+    "items": [
+      "Nouveau type de colonne « Lancers » envoyé par LancerPerf Prof : M3 (moyenne des 3 meilleurs lancers), projet de l'élève, écart avec ce projet et note /20, sous forme de pastilles. Colonne informative, hors moyennes."
+    ]
+  },
+  {
+    "v": "0.19.4",
+    "date": "2026-12-03",
+    "titre": "Génération des séances confirmée",
+    "items": [
+      "Organisation annuelle : après « Générer les séances », une fenêtre confirme la tâche avec le détail par cycle (séances créées, ajoutées, retirées, dates sans cours) et propose d'ouvrir directement le carnet de la classe."
+    ]
+  },
+  {
+    "v": "0.19.3",
+    "date": "2026-12-02",
+    "titre": "Colonnes ajustées à leur contenu",
+    "items": [
+      "Toutes les colonnes ajoutées à une séance (temps, distance, note, calcul, équipe, texte, grille CompEval, conversion MultiConvert, tournoi…) : le titre passe à la ligne et la largeur de la colonne s'adapte à son contenu."
+    ]
+  },
+  {
+    "v": "0.19.2",
+    "date": "2026-12-02",
+    "titre": "Colonnes MultiConvert ajustées",
+    "items": [
+      "Colonnes Conversion (MultiConvert) : le titre passe à la ligne et la largeur de la colonne s'adapte à son contenu, au lieu de s'étirer sur la longueur du nom du modèle."
+    ]
+  },
+  {
+    "v": "0.19.1",
+    "date": "2026-12-02",
+    "titre": "Correction",
+    "items": [
+      "Fenêtre d'évaluation sur l'échelle : choisir la table Garçons / Filles / Adapté ne fait plus revenir le carnet sur le premier cycle ; à la fermeture, l'écran reste sur la séance en cours."
+    ]
+  },
+  {
+    "v": "0.19.0",
+    "date": "2026-12-02",
+    "titre": "Évaluer sur l'échelle du barème",
+    "items": [
+      "Colonne « 🔁 Conversion » avec un barème MultiConvert : choix « 📏 Saisie directe sur l'échelle du barème » (proposé par défaut), sans colonne source à créer.",
+      "Touchez la case d'un élève : une fenêtre s'ouvre avec l'échelle verticale du barème, comme dans l'onglet « Évaluer » de MultiConvert. Faites glisser le curseur (ou flèches haut / bas, Entrée pour l'élève suivant), ou tapez la performance exacte ; la note s'affiche aussitôt.",
+      "Table Garçons / Filles / Adapté réglable élève par élève dans la fenêtre ; ◀ Précédent / Suivant ▶ pour enchaîner la classe.",
+      "Chaque saisie est aussi enregistrée dans MultiConvert, puis dans MesAppsEPS Prof, comme pour les grilles CompEval."
+    ]
+  },
+  {
+    "v": "0.18.0",
+    "date": "2026-12-02",
+    "titre": "Évaluations MultiConvert",
+    "items": [
+      "Les évaluations faites dans l'onglet « Évaluer » de MultiConvert (barème, échelle curseur) se transfèrent dans la séance de même date, comme celles de CompEval : une colonne de performance et une colonne « 🔁 Conversion » qui calcule la note (comptée dans la moyenne).",
+      "Les absents et dispensés sont reportés dans les colonnes Appel et Dispense lorsqu'elles sont vides ; le barème adapté et la table choisie à la main (élève sans sexe connu) sont repris.",
+      "Sens inverse : une performance saisie dans SuiviProf dans cette colonne est recopiée dans MultiConvert, qui l'enregistre dans MesAppsEPS Prof."
+    ]
+  },
+  {
+    "v": "0.17.0",
+    "date": "2026-12-02",
+    "titre": "Barème adapté",
+    "items": [
+      "Colonne « 🔁 Conversion » : quand le barème MultiConvert a une table « Adapté », cochez dans la colonne les élèves qui en relèvent. Ils sont notés avec cette table, commune aux filles et aux garçons ; leur note est suivie de ᴬ.",
+      "Bouton « 🩺 Cocher les dispenses partielles et inaptitudes » : coche d'un coup les élèves qui ont une période de dispense partielle ou d'inaptitude à la date de la séance.",
+      "Une nouvelle colonne reprend la liste d'élèves en barème adapté de la dernière colonne Conversion du cycle."
+    ]
+  },
+  {
+    "v": "0.16.0",
+    "date": "2026-11-30",
+    "titre": "Conversions et barèmes MultiConvert",
+    "items": [
+      "Nouvelle colonne « 🔁 Conversion MultiConvert » : choisissez un modèle de l'appli MultiConvert (temps → vitesse, allure, VMA, palier → vitesse, barème de notation…) et la colonne source ; le résultat se calcule pour chaque élève.",
+      "Le modèle est copié dans la colonne. S'il a été modifié dans MultiConvert, un 🆕 apparaît sur la colonne et le bouton « Appliquer la version à jour » la met à jour.",
+      "Barèmes de notation : la note peut compter dans la moyenne, avec un coefficient. Les tables filles / garçons utilisent le sexe de l'élève venu du portail MesAppsEPS Prof (colonne Sexe de l'export Pronote).",
+      "Import d'un modèle .json directement depuis la colonne (fichier partagé par un collègue ou la bibliothèque VinzNeuron).",
+      "Colonne 🧮 Calcul → nouvelle opération « Vitesse sur une distance fixe » : une colonne temps et la distance saisie (m), résultat en km/h ou m/s."
+    ]
+  },
+  {
+    "v": "0.15.2",
+    "date": "2026-11-30",
+    "items": [
+      "Le portail s'appelle désormais « MesAppsEPS Prof » (textes de l'application mis à jour)."
+    ]
+  },
+  {
+    "v": "0.15.1",
+    "date": "2026-11-30",
+    "titre": "Vitesse en km/h ou m/s",
+    "items": [
+      "Colonne 🧮 Calcul → opération « Vitesse » : choix de l'unité, km/h ou m/s (distance en mètres ÷ temps). L'unité affichée se règle toute seule."
+    ]
+  },
+  {
+    "v": "0.15.0",
+    "date": "2026-11-30",
+    "titre": "Colonne « Tournoi » (CreaTournoi)",
+    "items": [
+      "Nouvelle colonne « 🏆 Tournoi CreaTournoi » : pour chaque élève, 4 cases (matchs joués, gagnés, arbitrés) et son classement, qui dépend de la formule du tournoi (Ch championnat, P poules seules, Pf poules + phase finale, Ed élimination directe).",
+      "Ajout depuis SuiviProf (＋ colonne → Tournoi CreaTournoi) ou depuis CreaTournoi (onglet Classement → Envoyer dans SuiviProf).",
+      "La colonne se met à jour toute seule quand le tournoi change dans CreaTournoi ; un appui sur la cellule affiche le détail des matchs de l'élève.",
+      "Colonne informative : elle n'entre pas dans les moyennes."
+    ]
+  },
+  {
+    "v": "0.14.2",
+    "date": "2026-11-30",
+    "items": [
+      "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
+    ]
+  },
+  {
+    "v": "0.14.1",
+    "date": "2026-11-27",
+    "items": [
+      "Module de données élèves (eps-core) harmonisé en version 2.7 : import des classes, groupes et fichiers Excel plus fiables."
+    ]
+  },
+  {
+    "v": "0.14.0",
+    "date": "2026-11-27",
+    "titre": "Barème des grilles CompEval",
+    "items": [
+      "Une modification de barème ou de répartition des points faite dans CompEval est maintenant reprise ici : les notes déjà saisies sont recalculées (à l'ouverture, ou aussitôt si CompEval est enregistré dans un autre onglet).",
+      "Nouveau bouton « ⚖️ Barème » dans la fenêtre d'une colonne « Grille CompEval » (appui sur l'en-tête de la colonne) : barème en % du total ou en points, note sur…, arrondi.",
+      "Le barème modifié ici s'applique à toutes les séances qui utilisent la grille et à la grille de CompEval."
+    ]
+  },
+  {
+    "v": "0.13.1",
+    "date": "2026-11-24",
+    "titre": "Boutons de séance plus visibles",
+    "items": [
+      "En-tête de séance : bouton « ＋ » (ajouter une colonne) sur fond bleu et bouton « ⋯ » (options de la séance) sur fond bleu-vert, bien visibles même sur les séances à venir."
+    ]
+  },
+  {
+    "v": "0.13.0",
+    "date": "2026-11-24",
+    "titre": "Évaluations envoyées à CompEval",
+    "items": [
+      "Une évaluation saisie avec une colonne « Grille CompEval » est maintenant recopiée dans CompEval, à la date de la séance, à chaque enregistrement (repère « ↔ CompEval » dans la fenêtre d'évaluation).",
+      "Si la grille n'existe pas dans CompEval, elle y est ajoutée. CompEval enregistre ensuite ces évaluations dans Mes Apps EPS.",
+      "Effacer une évaluation ici l'efface aussi dans CompEval."
+    ]
+  },
+  {
+    "v": "0.12.4",
+    "date": "2026-11-24",
+    "titre": "Évaluations reçues de CompEval",
+    "items": [
+      "CompEval peut désormais transférer ses évaluations dans la séance de même date : elles apparaissent dans une colonne « Grille CompEval » du carnet.",
+      "Si SuiviProf est ouvert dans un autre onglet pendant un transfert, le carnet se met à jour aussitôt, sans écraser les évaluations reçues."
+    ]
+  },
+  {
+    "v": "0.12.3",
+    "date": "2026-11-24",
+    "titre": "Noms des élèves lisibles",
+    "items": [
+      "Carnet et bilan : le nom de l'élève s'affiche sur deux lignes, NOM puis prénom, pour que les prénoms ne soient plus masqués par les noms longs.",
+      "Toutes les lignes gardent la même hauteur, quelle que soit la longueur du nom."
+    ]
+  },
+  {
+    "v": "0.12.2",
+    "date": "2026-11-24",
+    "titre": "Classes rattachées à des groupes",
+    "items": [
+      "Une classe dont tous les élèves sont suivis dans des groupes d'enseignement n'apparaît plus seule : ni dans la liste du carnet, ni dans l'Organisation annuelle, ni dans le choix des classes des périodes interruptives. Tout se fait dans le groupe.",
+      "Une classe dont une partie des élèves n'est dans aucun groupe reste proposée normalement.",
+      "Une classe dont le carnet contient déjà des saisies reste affichée, pour ne rien masquer."
+    ]
+  },
+  {
+    "v": "0.12.1",
+    "date": "2026-11-24",
+    "titre": "Groupes d'enseignement",
+    "items": [
+      "Correctif : les groupes d'enseignement retrouvent tous leurs élèves. Depuis la mise à jour du portail, un élève garde sa classe et appartient en plus à son ou ses groupes : SuiviProf en tient compte.",
+      "La liste en haut de l'écran sépare les classes et les groupes d'enseignement ; la colonne « Classe » du carnet indique la classe d'origine de chaque élève.",
+      "Import Pronote : un fichier qui réunit plusieurs classes peut être importé comme groupe d'enseignement (les élèves gardent leur classe).",
+      "Les saisies des groupes sont de nouveau envoyées à Mes Apps EPS (avec le nom du carnet)."
+    ]
+  },
+  {
+    "v": "0.12.0",
+    "date": "2026-11-24",
+    "titre": "Import direct des listes Pronote",
+    "items": [
+      "Nouveau bouton « 📂 Importer une liste Pronote (.csv) » sur l'écran d'accueil et dans les Réglages : SuiviProf s'utilise sans passer par le portail Mes Apps EPS.",
+      "Plusieurs fichiers peuvent être importés à la fois (un export Pronote par classe) ; un nouvel import met les élèves à jour sans créer de doublons.",
+      "Les listes importées sont aussi disponibles dans les autres applications de Mes Apps EPS ouvertes sur le même appareil."
+    ]
+  },
+  {
+    "v": "0.11.0",
+    "date": "2026-11-24",
+    "titre": "Moyennes, appréciations et appel « VS »",
+    "items": [
+      "Bilan : nouveau tableau « Moyennes et appréciations » pour le trimestre ou le semestre choisi (ou l'année) : moyenne de chaque cycle et moyenne de la période, calculées sur toutes les notes entre les dates de début et de fin de la période, même si elle couvre plusieurs cycles.",
+      "Notes prises en compte : grilles CompEval et colonnes « Nombre / note » ayant une valeur « Sur », ramenées sur 20, avec un coefficient réglable dans chaque colonne.",
+      "Saisie de l'appréciation du conseil de classe pour chaque élève et chaque période ; elle apparaît dans la fiche élève et remonte dans Mes Apps EPS avec la moyenne.",
+      "Appel : nouvelle option « VS » (absence saisie par la vie scolaire), comptée dans les absences et affichée à part dans le bilan.",
+      "Icônes des en-têtes de colonnes agrandies dans le carnet et le bilan ; boutons « ＋ » (ajouter une colonne) et « ⋯ » (options de la séance) plus grands et plus visibles."
+    ]
+  },
+  {
+    "v": "0.10.0",
+    "date": "2026-11-24",
+    "titre": "Sauvegarde du carnet plus simple",
+    "items": [
+      "Nouveau bouton « 📒 Sauvegarder le carnet » en haut de page, à côté du bouton Mes Apps EPS (plus besoin d'aller dans les réglages).",
+      "La sauvegarde contient maintenant aussi les grilles et les évaluations de CompEval : une seule restauration remet tout en place.",
+      "Le bouton se met en surbrillance orange si le carnet n'a pas été sauvegardé depuis 7 jours.",
+      "L'appareil est invité à protéger les données du carnet contre l'effacement automatique du navigateur."
+    ]
+  },
+  {
+    "v": "0.9.1",
+    "date": "2026-11-24",
+    "titre": "Mise à jour du 24 novembre 2026",
+    "items": [
+      "Import de la programmation d'équipe : la programmation est préparée en fin d'année avec des noms de classes prévus. Si un nom ne correspond pas à votre liste Pronote, choisissez la classe réelle dans la fenêtre d'import (le choix est retenu pour les imports suivants).",
+      "Les dates d'évaluation prévues par le coordonnateur (fin de cycle, CCF, rattrapage…) nomment automatiquement les séances correspondantes ; un titre que vous avez saisi n'est jamais remplacé."
+    ]
+  },
+  {
+    "v": "0.9.0",
+    "date": "2026-11-24",
+    "titre": "Mise à jour du 24 novembre 2026",
+    "items": [
+      "Nouveau type de colonne « 🧩 Grille CompEval » : ajoutez à une séance une de vos grilles d'évaluation par compétences.",
+      "Les grilles enregistrées dans CompEval sont proposées directement (applications ouvertes depuis Mes Apps EPS) ; une grille exportée de CompEval (.json) peut aussi être importée.",
+      "Touchez la case d'un élève pour l'évaluer : grille complète avec les indicateurs, note calculée comme dans CompEval, commentaire, élève précédent / suivant.",
+      "La note s'affiche dans le carnet, compte dans le bilan (performances) et remonte dans Mes Apps EPS avec le niveau atteint pour chaque compétence."
+    ]
+  },
+  {
+    "v": "0.8.0",
+    "date": "2026-11-24",
+    "titre": "Mise à jour du 24 novembre 2026",
+    "items": [
+      "Organisation annuelle : nouveau bouton « 📥 Importer la programmation d'équipe ». Le fichier préparé par le coordonnateur avec CoordoEPS crée le calendrier, les créneaux et les cycles de vos classes, puis génère les séances.",
+      "Choisissez votre nom : seules vos classes (et vos créneaux dans une classe partagée) sont cochées.",
+      "Un nouvel import met à jour les cycles déjà importés sans effacer les séances saisies ; vos cycles créés à la main sont conservés.",
+      "Les créneaux affichent l'installation prévue par le coordonnateur."
+    ]
+  },
+  {
+    "v": "0.7.1",
+    "date": "2026-11-24",
+    "titre": "Mise à jour du 24 novembre 2026",
+    "items": [
+      "Le carnet s'ouvre sur la séance du jour, ou à défaut sur la prochaine séance de la classe (signalée « prochaine séance »). La dernière séance passée n'est retenue qu'en fin d'année, quand plus aucune séance n'est à venir."
+    ]
+  },
+  {
+    "v": "0.7.0",
+    "date": "2026-11-24",
+    "titre": "Mise à jour du 24 novembre 2026",
+    "items": [
+      "Nouveau menu en bas de l'écran : Carnet, Bilan, Organisation annuelle et Réglages.",
+      "L'Organisation annuelle devient une page à part entière, commune à toutes les classes : calendrier, vacances, périodes et semaines A/B, puis une vue d'ensemble de toutes les classes.",
+      "Créneaux et cycles se règlent classe par classe depuis cette page, sans changer la classe affichée dans le carnet.",
+      "Le Bilan s'ouvre depuis le menu (il n'est plus un onglet à côté des cycles).",
+      "Carnet : les séances repliées ont un bouton « Déplier » bien visible ; les séances ouvertes ont un bouton « Replier ».",
+      "Le carnet s'ouvre directement sur la séance du jour, ou à défaut sur la dernière séance de la classe (dépliée et signalée « séance en cours »), à l'ouverture de l'application, au changement de classe et depuis le menu Carnet."
+    ]
+  },
+  {
+    "v": "0.6.5",
+    "date": "2026-11-24",
+    "titre": "Mise à jour du 24 novembre 2026",
+    "items": [
+      "Organisation annuelle : les dates des trimestres et semestres se modifient de nouveau (un clic dans ces champs renvoyait au carnet).",
+      "La page « Organisation » s'appelle désormais « Organisation annuelle »."
+    ]
+  },
+  {
+    "v": "0.6.4",
+    "date": "2026-11-24",
+    "titre": "Mise à jour du 24 novembre 2026",
+    "items": [
+      "Bilan : la colonne « Élève » est élargie, les noms et prénoms longs s'affichent en entier (sur deux lignes si besoin).",
+      "Correction du fonctionnement hors ligne."
+    ]
+  },
+  {
+    "v": "0.6.3",
+    "date": "2026-11-23",
+    "items": [
+      "Cette fenêtre « Nouveautés » s'affiche désormais à chaque mise à jour de l'application.",
+      "Page Organisation : calendrier, créneaux A/B, cycles datés et génération des séances.",
+      "Cycles par APSA et champ d'apprentissage, bilan par champ d'apprentissage.",
+      "Thème aux couleurs du logo (bleu, turquoise, vert)."
+    ],
+    "titre": "Mise à jour du 23 novembre 2026"
+  }
 ]

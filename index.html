@@ -463,7 +463,7 @@ function render(){const cl=allCls(),has=E.length>0,V=S.view==='org'||S.view==='b
  document.querySelectorAll('#bnav [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===V));
  $('#cls').hidden=!has||V==='org';$('#bSync').hidden=$('#bXls').hidden=!has||V==='org';$('#tabs').hidden=!has||V!=='carnet';
  if(V==='org')return renderOrg();
- if(!has){$('#view').innerHTML=`<div class="empty"><b>Aucune liste d'élèves sur cet appareil</b>Importez directement l'export Pronote de vos classes (.csv, plusieurs fichiers possibles),<br>ou ouvrez SuiviProf EPS depuis le portail MesAppsEPS Prof : la liste y est partagée automatiquement.<div class="bar" style="justify-content:center;margin-top:16px"><button class="btn" data-g="list">📂 Importer une liste Pronote (.csv)</button><button class="btn r" data-g="demo">🧪 Essayer avec une classe exemple</button></div></div>`;return}
+ if(!has){$('#view').innerHTML=`<div class="empty"><b>Aucune liste d'élèves sur cet appareil</b>Utilisez le bouton <b>👥 Import des élèves depuis MesAppsEPS</b> du bandeau en haut de l'écran.<div class="bar" style="justify-content:center;margin-top:16px"><button class="btn r" data-g="demo">🧪 Essayer avec une classe exemple</button></div></div>`;return}
  if(!cl.includes(S.classe))S.classe=cl[0];
  {const G=grpCls(),opt=c=>`<option value="${esc(c)}" ${c===S.classe?'selected':''}>${esc(c)}</option>`;
   $('#cls').innerHTML=G.length?`<optgroup label="Classes">${cl.filter(c=>!G.includes(c)).map(opt).join('')}</optgroup><optgroup label="Groupes d'enseignement">${G.map(opt).join('')}</optgroup>`:cl.map(opt).join('')}
@@ -855,7 +855,7 @@ function dispModal(){const K=C(),L=pupils(),nm=id=>{const e=E.find(x=>x.id===id)
  m.querySelector('#f').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));K.disp.push(d);save();render();dispModal()}})}
 
 function setModal(){modal(`<h3>⚙️ Réglages</h3>
- <div class="card"><h3>Liste des élèves</h3><p class="help">${E.length} élève(s) dans la base locale. Importez l'export Pronote de vos classes (.csv, plusieurs fichiers à la fois si besoin) ou un fichier .xlsx de MesAppsEPS Prof ; un nouvel import met les élèves à jour sans créer de doublons. Depuis le portail MesAppsEPS Prof, la liste est déjà partagée.</p><div class="bar"><button class="btn b" data-g="list">📂 Importer une liste Pronote (.csv)</button><button class="btn r" data-g="demo">🧪 Classe exemple</button></div></div>
+ <div class="card"><h3>Liste des élèves</h3><p class="help">${E.length} élève(s) dans la base locale. Pour importer ou mettre à jour la liste, utilisez le bouton « 👥 Import des élèves depuis MesAppsEPS » du bandeau en haut de l'écran.</p><div class="bar"><button class="btn r" data-g="demo">🧪 Classe exemple</button></div></div>
  <div class="card"><h3>Sauvegarde du carnet</h3><p class="help">Le carnet (structure des cycles, séances, colonnes et saisies) est conservé sur cet appareil. La sauvegarde .json (également accessible par le bouton « 📒 » en haut de page) contient le carnet <b>et les grilles / évaluations CompEval</b> : elle permet de le transférer sur un autre appareil.</p><div class="bar"><button class="btn r" data-g="json">⬇ Sauvegarder (.json)</button><button class="btn r" data-g="rjson">⬆ Restaurer</button></div><p class="msg" id="sm"></p></div>
  <div class="bar"><span class="sp"></span><button class="btn r" data-m="close">Fermer</button></div>`)}
 
@@ -1131,6 +1131,7 @@ if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname))navigator.
 }
 </script>
 <script src="nouveautes.js" defer></script>
+<script src="portail-barre.js" data-pdc="prof" defer></script>
 <script src="footer.js" data-pdc="prof" defer></script>
 </body>
 </html>

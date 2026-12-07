@@ -118,7 +118,7 @@ td.fut,.fut>small,.fut .fold{opacity:.45}.sh.fut>b{color:rgba(156,242,201,.5)}
 .gc.tq i small{display:block;font-size:.56rem;font-weight:600;opacity:.75}.gc.tq b{color:#ffcc1a;font-weight:900}.tq0{opacity:.45;padding:0 8px}
 .gc.tq i.ep{background:rgba(46,204,113,.18);border-color:rgba(46,204,113,.55)}.gc.tq i.en{background:rgba(255,120,80,.16);border-color:rgba(255,120,80,.5)}
 .tqbig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}.tqbig span{display:grid;justify-items:center;padding:10px 4px;border-radius:12px;background:rgba(61,139,255,.16);border:1px solid rgba(61,139,255,.45);font-size:1.6rem;font-weight:900}
-.tqbig span small{font-size:.66rem;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.06em}.abl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0}.abk{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;border:1px solid rgba(46,204,113,.45);background:rgba(15,123,108,.18);color:inherit;text-decoration:none}.abk:hover{background:rgba(15,123,108,.35)}.abk small{opacity:.75;font-size:.72rem}
+.tqbig span small{font-size:.66rem;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.06em}.abl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0}.abk{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;border:1px solid rgba(46,204,113,.45);background:rgba(15,123,108,.18);color:inherit;text-decoration:none}.abk:hover{background:rgba(15,123,108,.35)}.abk small{opacity:.75;font-size:.72rem}button.abk{text-align:left;font:inherit;cursor:pointer}
 .tqbig.ab{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.tqbig.ab span{font-size:1.15rem;text-align:center}.tqbig span.ok,.gc.tq i.ok{background:rgba(46,204,113,.18);border-color:rgba(46,204,113,.55)}.tqbig span.ko,.gc.tq i.ko{background:rgba(255,120,80,.16);border-color:rgba(255,120,80,.5)}
 .tqbig .rk{background:rgba(255,204,26,.16);border-color:rgba(255,204,26,.55);color:#ffcc1a}
 #mo:has(.gt){width:min(980px,100%)}
@@ -242,7 +242,7 @@ const TYPES={
  texte:{l:'Texte / observation',i:'📝',cat:'Observation',k:'text'},
  grille:{l:'Grille CompEval',i:'🧩',cat:'Évaluation',k:'grid'},
   lancers:{l:'Lancers (LancerPerf)',n:'Lancers',i:'🎯',cat:'Observation',k:'lanc'},
-  appb:{l:"Bilan d'application",n:'Bilan',i:'📲',cat:'Observation',k:'appb'},
+  appb:{l:'Données des apps',n:'Bilan',i:'📲',cat:'Observation',k:'appb'},
   tournoi:{l:'Tournoi CreaTournoi',n:'Tournoi',i:'🏆',cat:'Observation',k:'tour'},
  conv:{l:'Barème MultiConvert',n:'Barème',i:'🔁',cat:'Performance',k:'conv'}};
 const CATS=['Assiduité','Tenue','Infirmerie','Dispense','Comportement','Organisation','Performance','Évaluation','Observation'];
@@ -392,8 +392,10 @@ const abTxt=(col,v)=>v?(v.it||[]).map(x=>x[0]+' : '+x[1]).join(' · ')+(typeof v
 const AB_APPS=[['Step_EPS_Prof','🏃','Suivi Step',"intensité, séries, durée des séries, FC moyenne, bilan ✅"],['GroupRun_Prof','🏃‍♂️','GroupRun','distance, temps total, vitesse moyenne, arrêts'],
  ['TirsHand_Prof','🤾','TirsHand','zone favorite, efficacité, buts / tentatives'],['StatPanel_Prof','📊','StatPanel','activité, objectif, occurrences par action'],
  ['OrienRun_Admin','🧭','OrienRun Admin','parcours, carte, balises trouvées, temps moyen par balise, temps total'],['Lancers_EPS','🎯','LancerPerf','projet, moyenne des 3 meilleurs, écart, note']];
-const abApps=s=>`<p class="help">Choisissez l'application : elle s'ouvre dans un nouvel onglet avec la fenêtre d'envoi, cette classe et cette séance déjà choisies. Choisissez-y la séance enregistrée à envoyer : la colonne apparaît ici automatiquement.</p>
- <div class="abl">${AB_APPS.map(([r,i,n,d])=>`<a class="abk" target="_blank" rel="noopener" href="../${r}/?sp=${encodeURIComponent(JSON.stringify({cl:S.classe,sid:s.id}))}"><b>${i} ${n}</b><small>${esc(d)}</small></a>`).join('')}</div>
+/* Applis dont la colonne se crée ici même (grille, barème, tournoi lus sur cet appareil) : regroupées dans « Données des apps » */
+const AB_IN=[['grille','🧩','CompEval',"grille d'évaluation par compétences, note"],['conv','🔁','MultiConvert','barème ou conversion à partir d\'une colonne de performance'],['tournoi','🏆','CreaTournoi','matchs joués, gagnés, arbitrés, classement']],AB_INK=AB_IN.map(x=>x[0]);
+const abApps=s=>`<p class="help">Choisissez l'application. CompEval, MultiConvert et CreaTournoi : la colonne se règle ici même. Les autres s'ouvrent dans un nouvel onglet avec la fenêtre d'envoi, cette classe et cette séance déjà choisies : choisissez-y la séance enregistrée à envoyer, la colonne apparaît ici automatiquement.</p>
+ <div class="abl">${AB_IN.map(([k,i,n,d])=>`<button type="button" class="abk" data-ty="${k}"><b>${i} ${n}</b><small>${esc(d)}</small></button>`).join('')}${AB_APPS.map(([r,i,n,d])=>`<a class="abk" target="_blank" rel="noopener" href="../${r}/?sp=${encodeURIComponent(JSON.stringify({cl:S.classe,sid:s.id}))}"><b>${i} ${n}</b><small>${esc(d)}</small></a>`).join('')}</div>
  <div class="bar"><span class="sp"></span><button type="button" class="btn r" data-m="close">Fermer</button></div>`;
 const abHasN=(c,col)=>Object.values(c.vals||{}).some(r=>r&&r[col.id]&&typeof r[col.id].n==='number');
 function abModal(col,eid){const c=cy(),L=pupils().filter(e=>raw(c,col,e.id)),i=L.findIndex(e=>e.id===eid),e=E.find(x=>x.id===eid),v=raw(c,col,eid),it=v&&v.it||[];
@@ -818,7 +820,7 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
    ...src.map(g=>Object.assign({},g,{lab:(g.src==='CompEval'?'CompEval · ':'Importée · ')+g.nom+(g.activite?' ('+g.activite+')':'')+(col&&g.id===col.o.gid?' — version à jour':'')})),...(src.length?[]:[gEx()])];
    if(CE_SEL==null)CE_SEL=colGL[0]?.id}
   modal(`<h3>${col?'Modifier la colonne':'Ajouter une colonne'} <span class="help">${esc(frD(s.date))}</span></h3>
-  ${col?`<p class="help">Type : ${T(col).i} ${T(col).l} · code <span class="code">${col.code}</span></p>`:`<div class="tg">${Object.entries(TYPES).filter(([k])=>k!=='lancers'&&!(MARK.includes(k)&&s.cols.some(x=>x.type===k))).map(([k,t])=>`<button type="button" data-ty="${k}" class="${k===type?'on':''}">${t.i} ${t.l}</button>`).join('')}</div>`}
+  ${col?`<p class="help">Type : ${T(col).i} ${T(col).l} · code <span class="code">${col.code}</span></p>`:`<div class="tg">${Object.entries(TYPES).filter(([k])=>k!=='lancers'&&!AB_INK.includes(k)&&!(MARK.includes(k)&&s.cols.some(x=>x.type===k))).map(([k,t])=>`<button type="button" data-ty="${k}" class="${k===type||(k==='appb'&&AB_INK.includes(type))?'on':''}">${t.i} ${t.l}</button>`).join('')}</div>`}
   ${!col&&type==='appb'?abApps(s):`<form id="f"><label>Nom de la colonne<input name="nom" required value="${esc(col?.type===type?col.nom:TYPES[type].l)}"></label>
   <label>Catégorie pour le bilan<select name="cat">${CATS.map(k=>`<option ${k===(col?.type===type?col.cat:TYPES[type].cat)?'selected':''}>${k}</option>`).join('')}</select></label>
   ${opts(o)}

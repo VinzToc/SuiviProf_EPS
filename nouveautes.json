@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.21.2",
+    "date": "2026-12-07",
+    "items": [
+      "Le type « 📲 Bilan d'application » de la liste « + » s'appelle maintenant « 📲 Données des apps ». Il regroupe toutes les applications qui alimentent le carnet : CompEval (grille d'évaluation), MultiConvert (barème ou conversion) et CreaTournoi (tournoi), qui se règlent ici même, puis Suivi Step, GroupRun, TirsHand, StatPanel, OrienRun Admin et LancerPerf, qui s'ouvrent avec cette classe et cette séance déjà choisies."
+    ]
+  },
+  {
     "v": "0.21.1",
     "date": "2026-12-07",
     "items": [

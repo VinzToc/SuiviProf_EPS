@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.21.1",
+    "date": "2026-12-07",
+    "items": [
+      "Le numéro de version s'affiche à côté du titre. Le type « 📲 Bilan d'application » apparaît maintenant dans la liste « + » d'une séance : choisissez l'application (Suivi Step, GroupRun, TirsHand, StatPanel, OrienRun Admin, LancerPerf), elle s'ouvre avec cette classe et cette séance déjà choisies ; après l'envoi, la colonne apparaît ici automatiquement."
+    ]
+  },
+  {
     "v": "0.21.0",
     "date": "2026-12-07",
     "items": [

@@ -118,7 +118,8 @@ td.fut,.fut>small,.fut .fold{opacity:.45}.sh.fut>b{color:rgba(156,242,201,.5)}
 .gc.tq i small{display:block;font-size:.56rem;font-weight:600;opacity:.75}.gc.tq b{color:#ffcc1a;font-weight:900}.tq0{opacity:.45;padding:0 8px}
 .gc.tq i.ep{background:rgba(46,204,113,.18);border-color:rgba(46,204,113,.55)}.gc.tq i.en{background:rgba(255,120,80,.16);border-color:rgba(255,120,80,.5)}
 .tqbig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}.tqbig span{display:grid;justify-items:center;padding:10px 4px;border-radius:12px;background:rgba(61,139,255,.16);border:1px solid rgba(61,139,255,.45);font-size:1.6rem;font-weight:900}
-.tqbig span small{font-size:.66rem;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.06em}.tqbig.ab{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.tqbig.ab span{font-size:1.15rem;text-align:center}.tqbig span.ok,.gc.tq i.ok{background:rgba(46,204,113,.18);border-color:rgba(46,204,113,.55)}.tqbig span.ko,.gc.tq i.ko{background:rgba(255,120,80,.16);border-color:rgba(255,120,80,.5)}
+.tqbig span small{font-size:.66rem;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.06em}.abl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0}.abk{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;border:1px solid rgba(46,204,113,.45);background:rgba(15,123,108,.18);color:inherit;text-decoration:none}.abk:hover{background:rgba(15,123,108,.35)}.abk small{opacity:.75;font-size:.72rem}
+.tqbig.ab{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.tqbig.ab span{font-size:1.15rem;text-align:center}.tqbig span.ok,.gc.tq i.ok{background:rgba(46,204,113,.18);border-color:rgba(46,204,113,.55)}.tqbig span.ko,.gc.tq i.ko{background:rgba(255,120,80,.16);border-color:rgba(255,120,80,.5)}
 .tqbig .rk{background:rgba(255,204,26,.16);border-color:rgba(255,204,26,.55);color:#ffcc1a}
 #mo:has(.gt){width:min(980px,100%)}
 #mo:has(.mcsm){width:min(760px,100%)}
@@ -181,7 +182,7 @@ header{position:relative;padding:16px 16px 14px!important;gap:14px!important}
 header::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#1f8fe0 15%,#11af9d 50%,#4cd964 85%,transparent)}
 header img.lg{width:64px!important;height:64px!important;border-radius:22%!important;box-shadow:0 0 0 2px rgba(255,255,255,.28),0 0 24px rgba(17,175,157,.5),0 6px 16px rgba(0,0,0,.45)!important;transition:transform .3s}
 header img.lg:hover{transform:rotate(-5deg) scale(1.05)}
-header .ttl{min-width:0}
+header .ttl{min-width:0}header h1 .vr{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:rgba(226,240,255,.85);vertical-align:middle;letter-spacing:0}
 header h1{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;font-style:italic!important;font-weight:900!important;text-transform:none!important;letter-spacing:.005em!important;line-height:1.05;font-size:1.9rem!important;background:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px 0 #03263a,0 4px 14px rgba(0,0,0,.5)!important;white-space:nowrap}
 header h1 .tm{background:linear-gradient(180deg,#8ff5a8,#34c759 55%,#11af9d)!important;-webkit-background-clip:text!important;background-clip:text!important;color:#34c759!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 0 #03263a)}
 header .ttl p{margin:4px 0 0;font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(226,240,255,.65)}
@@ -190,7 +191,7 @@ header .ttl p{margin:4px 0 0;font-size:.7rem;font-weight:600;letter-spacing:.1em
 </head>
 <body>
 <header>
- <img src="icons/icon-192.png" alt="" class="lg"><div class="ttl"><h1>SuiviProf <span class="tm">EPS</span></h1><p>Carnet de suivi des séances · MesAppsEPS Prof</p></div>
+ <img src="icons/icon-192.png" alt="" class="lg"><div class="ttl"><h1>SuiviProf <span class="tm">EPS</span> <span class="vr" id="appVer"></span></h1><p>Carnet de suivi des séances · MesAppsEPS Prof</p></div>
  <select id="cls" aria-label="Classe" hidden></select>
  <span class="sp"></span>
  <span class="msg" id="st"></span>
@@ -213,7 +214,7 @@ header .ttl p{margin:4px 0 0;font-size:.7rem;font-weight:600;letter-spacing:.1em
 <input type="file" id="fList" accept=".csv,text/csv,.xlsx" multiple hidden>
 <input type="file" id="fJson" accept=".json" hidden>
 <input type="file" id="fProg" accept=".json,application/json" hidden>
-<script src="version.js"></script>
+<script src="version.js"></script><script>document.addEventListener("DOMContentLoaded",()=>{const v=document.getElementById("appVer");if(v&&typeof APP_VERSION!=="undefined")v.textContent="v"+APP_VERSION})</script>
 <script src="eps-core.js"></script>
 <script src="mc-core.js"></script>
 <script src="mc-scale.js"></script>
@@ -260,7 +261,7 @@ let S={v:1,classe:'',classes:{}},E=[];
 try{const j=JSON.parse(localStorage.getItem(LS)||localStorage.getItem('ProfNoteEPS_carnet_v1'));if(j&&j.classes)S=j}catch(e){}
 let syncT;
 /* Carnet modifié par une autre appli de la même adresse (transfert depuis CompEval) dans un autre onglet : on recharge pour ne pas l'écraser */
-window.addEventListener('storage',ev=>{if(ev.key===MC.KEY){render();return}if(ev.key===CT_KEY){if(ctSyncAll()){save();render()}return}if(ev.key!==LS||!ev.newValue)return;try{const j=JSON.parse(ev.newValue);if(j&&j.classes){S=j;FER=WK=null;render()}}catch(e){}});
+window.addEventListener('storage',ev=>{if(ev.key===LS&&!$('#ov').hidden&&$('#mo .abl'))$('#ov').hidden=true;if(ev.key===MC.KEY){render();return}if(ev.key===CT_KEY){if(ctSyncAll()){save();render()}return}if(ev.key!==LS||!ev.newValue)return;try{const j=JSON.parse(ev.newValue);if(j&&j.classes){S=j;FER=WK=null;render()}}catch(e){}});
 function save(){FER=WK=null;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(syncT);syncT=setTimeout(()=>sync(true),2500)}
 const C=()=>S.classes[S.classe]||(S.classes[S.classe]={cycles:[],disp:[],tab:null});
 const cy=()=>C().cycles.find(c=>c.id===C().tab);
@@ -387,6 +388,13 @@ function lancModal(col,eid){const c=cy(),v=raw(c,col,eid),e=E.find(x=>x.id===eid
    col.o = {app, appn: nom de l'appli, ic: icône, date, key, sur?, show?: nb de critères affichés dans la case} ;
    valeur élève = {it:[[critère, valeur, 'ok'|'ko'|''], …], n?: note, x?: détail}. Note comptée dans les moyennes si o.moy. */
 const abTxt=(col,v)=>v?(v.it||[]).map(x=>x[0]+' : '+x[1]).join(' · ')+(typeof v.n==='number'?` · note ${lf(v.n,1)}${col.o.sur?' / '+col.o.sur:''}`:''):'';
+/* Applis qui savent envoyer un bilan de séance : ouvertes dans un nouvel onglet avec la classe et la séance présélectionnées */
+const AB_APPS=[['Step_EPS_Prof','🏃','Suivi Step',"intensité, séries, durée des séries, FC moyenne, bilan ✅"],['GroupRun_Prof','🏃‍♂️','GroupRun','distance, temps total, vitesse moyenne, arrêts'],
+ ['TirsHand_Prof','🤾','TirsHand','zone favorite, efficacité, buts / tentatives'],['StatPanel_Prof','📊','StatPanel','activité, objectif, occurrences par action'],
+ ['OrienRun_Admin','🧭','OrienRun Admin','parcours, carte, balises trouvées, temps moyen par balise, temps total'],['Lancers_EPS','🎯','LancerPerf','projet, moyenne des 3 meilleurs, écart, note']];
+const abApps=s=>`<p class="help">Choisissez l'application : elle s'ouvre dans un nouvel onglet avec la fenêtre d'envoi, cette classe et cette séance déjà choisies. Choisissez-y la séance enregistrée à envoyer : la colonne apparaît ici automatiquement.</p>
+ <div class="abl">${AB_APPS.map(([r,i,n,d])=>`<a class="abk" target="_blank" rel="noopener" href="../${r}/?sp=${encodeURIComponent(JSON.stringify({cl:S.classe,sid:s.id}))}"><b>${i} ${n}</b><small>${esc(d)}</small></a>`).join('')}</div>
+ <div class="bar"><span class="sp"></span><button type="button" class="btn r" data-m="close">Fermer</button></div>`;
 const abHasN=(c,col)=>Object.values(c.vals||{}).some(r=>r&&r[col.id]&&typeof r[col.id].n==='number');
 function abModal(col,eid){const c=cy(),L=pupils().filter(e=>raw(c,col,e.id)),i=L.findIndex(e=>e.id===eid),e=E.find(x=>x.id===eid),v=raw(c,col,eid),it=v&&v.it||[];
  modal(`<h3>${esc(col.o.ic||'📲')} ${esc(col.nom)}</h3><p class="help">${esc(e?e.nom.toUpperCase()+' '+e.prenom:'')}${col.o.date?' · '+esc(frD(col.o.date)):''}${col.o.appn?' · '+esc(col.o.appn):''}</p>
@@ -810,14 +818,15 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
    ...src.map(g=>Object.assign({},g,{lab:(g.src==='CompEval'?'CompEval · ':'Importée · ')+g.nom+(g.activite?' ('+g.activite+')':'')+(col&&g.id===col.o.gid?' — version à jour':'')})),...(src.length?[]:[gEx()])];
    if(CE_SEL==null)CE_SEL=colGL[0]?.id}
   modal(`<h3>${col?'Modifier la colonne':'Ajouter une colonne'} <span class="help">${esc(frD(s.date))}</span></h3>
-  ${col?`<p class="help">Type : ${T(col).i} ${T(col).l} · code <span class="code">${col.code}</span></p>`:`<div class="tg">${Object.entries(TYPES).filter(([k])=>k!=='lancers'&&k!=='appb'&&!(MARK.includes(k)&&s.cols.some(x=>x.type===k))).map(([k,t])=>`<button type="button" data-ty="${k}" class="${k===type?'on':''}">${t.i} ${t.l}</button>`).join('')}</div>`}
-  <form id="f"><label>Nom de la colonne<input name="nom" required value="${esc(col?.type===type?col.nom:TYPES[type].l)}"></label>
+  ${col?`<p class="help">Type : ${T(col).i} ${T(col).l} · code <span class="code">${col.code}</span></p>`:`<div class="tg">${Object.entries(TYPES).filter(([k])=>k!=='lancers'&&!(MARK.includes(k)&&s.cols.some(x=>x.type===k))).map(([k,t])=>`<button type="button" data-ty="${k}" class="${k===type?'on':''}">${t.i} ${t.l}</button>`).join('')}</div>`}
+  ${!col&&type==='appb'?abApps(s):`<form id="f"><label>Nom de la colonne<input name="nom" required value="${esc(col?.type===type?col.nom:TYPES[type].l)}"></label>
   <label>Catégorie pour le bilan<select name="cat">${CATS.map(k=>`<option ${k===(col?.type===type?col.cat:TYPES[type].cat)?'selected':''}>${k}</option>`).join('')}</select></label>
   ${opts(o)}
   <div class="bar"><button class="btn">${col?'Enregistrer':'Ajouter'}</button><button type="button" class="btn r" data-m="close">Annuler</button><span class="sp"></span>
   ${col&&col.type==='grille'&&type==='grille'&&gOk(col.o.g)?'<button type="button" class="btn b s" id="bar" title="Modifier le barème de cette grille (notes recalculées ici et dans CompEval)">⚖️ Barème</button>':''}
-  ${col?'<button type="button" class="btn r s" id="mvl">◀</button><button type="button" class="btn r s" id="mvr">▶</button><button type="button" class="btn k" id="del">Supprimer</button>':''}</div></form>`,m=>{
+  ${col?'<button type="button" class="btn r s" id="mvl">◀</button><button type="button" class="btn r s" id="mvr">▶</button><button type="button" class="btn k" id="del">Supprimer</button>':''}</div></form>`}`,m=>{
   m.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;CE_SEL=null;draw()});
+  if(!col&&type==='appb')return;
   if(type==='grille'){const fm=m.querySelector('#f'),prev=()=>{const g=colGL[+fm.gsel.value];m.querySelector('#gprev').textContent=g?`${g.items.length} compétence(s) · ${g.niveaux.length} niveau(x) : ${g.niveaux.map(n=>n.nom).join(', ')} · note sur ${gN(g.sur)||'total des points'}`:''};
    if(fm.gsel){fm.gsel.onchange=()=>{const g=colGL[+fm.gsel.value];CE_SEL=g&&g.id;if(g&&!col)fm.nom.value=g.nom;prev()};if(!col&&colGL[+fm.gsel.value])fm.nom.value=colGL[+fm.gsel.value].nom;prev()}
    const im=m.querySelector('#gimp');im&&(im.onchange=async ev=>{const fl=ev.target.files[0];if(!fl)return;try{const o=JSON.parse(await fl.text());const arr=(Array.isArray(o)?o:[o.grille||o]).filter(gOk).map(g=>Object.assign({},g,{id:'imp-'+uid(),src:'import'}));

@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.21.0",
+    "date": "2026-12-07",
+    "items": [
+      "Nouveau type de colonne « 📲 Bilan d'application » : les applications Suivi Step, OrienRun, GroupRun, TirsHand et StatPanel peuvent envoyer le bilan d'une séance dans le carnet (bouton « 📤 Envoyer vers SuiviProf » dans chaque appli). Chaque case affiche les critères de l'élève ; un appui ouvre le détail (◀ ▶ pour passer d'un élève à l'autre). Si l'appli fournit une note, elle peut être comptée dans les moyennes (option de la colonne)."
+    ]
+  },
+  {
     "v": "0.20.12",
     "date": "2026-12-06",
     "items": [

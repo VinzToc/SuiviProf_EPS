@@ -414,7 +414,7 @@ function gScore(g,v){const c=(v&&v.c)||[],m=g.items.reduce((a,it)=>a+gMaxIt(g,it
  g.items.forEach((it,i)=>{const j=c[i];if(j!=null&&j>=0&&j<g.niveaux.length){x+=gPts(g,it,j);n++}});
  const sur=gN(g.sur)>0?gN(g.sur):m;let note=m?x/m*sur:0;const a=gN(g.arrondi);if(a>0)note=Math.round(note/a+1e-9)*a;
  return{n,tot:g.items.length,note,sur,pct:m?Math.round(100*x/m):0}}
-const gClean=g=>{const o=JSON.parse(JSON.stringify({nom:g.nom||'Grille',activite:g.activite||'',mode:g.mode==='pts'?'pts':'pct',sur:g.sur??20,arrondi:g.arrondi??.5,niveaux:g.niveaux||[],items:g.items||[]}));return o};
+const gClean=g=>{const o=JSON.parse(JSON.stringify({nom:g.nom||'Grille',activite:g.activite||'',mode:g.mode==='pts'?'pts':'pct',sur:g.sur??20,arrondi:g.arrondi??.5,niveaux:g.niveaux||[],items:(g.items||[]).map(it=>{const{img,...x}=it||{};return x})}));return o}; /* images des cases CompEval non copiées (mémoire) */
 const gOk=g=>g&&Array.isArray(g.niveaux)&&g.niveaux.length&&Array.isArray(g.items)&&g.items.length;
 function ceGrids(){let L=[];try{const j=JSON.parse(localStorage.getItem(CE_KEY));if(j&&Array.isArray(j.grids))L=j.grids.filter(gOk).map(g=>Object.assign({src:'CompEval'},g))}catch(e){}
  return[...L,...CE_IMP]}

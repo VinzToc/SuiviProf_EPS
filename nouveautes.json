@@ -1,9 +1,16 @@
 [
   {
-    "v": "0.22.1",
+    "v": "0.22.2",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "0.22.1",
+    "date": "2026-12-09",
+    "items": [
+      "Import de la programmation d'équipe (CoordoEPS) : un groupe d'enseignement est aussi coché pour son enseignant co-responsable, avec ses créneaux ; la fenêtre d'import affiche 👥 et les deux enseignants du groupe."
     ]
   },
   {

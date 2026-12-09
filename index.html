@@ -320,9 +320,13 @@ function slots(cl,du,au,ids){const cr=CO(cl).cren.filter(c=>!ids||ids.includes(c
 const hasData=(c,s)=>Object.values(c.vals||{}).some(r=>s.cols.some(col=>r[col.id]!=null&&r[col.id]!==''));
 const sortS=c=>c.seances.sort((a,b)=>(a.date+(a.heure||'')).localeCompare(b.date+(b.heure||'')));
 /* Crée les séances manquantes ; retire les séances générées devenues hors calendrier, sauf si elles contiennent des saisies */
-function generate(cl,c){const{out}=slots(cl,c.du,c.au,c.cren),key=s=>s.date+'|'+(s.cren||''),have=new Set(c.seances.map(key)),want=new Set();let add=0,rm=0;
+/* Génération / régénération : ajoute les séances manquantes ; retire les séances générées vides qui ne sont plus prévues ;
+   une séance générée déjà remplie qui tombe dans des vacances, un férié ou une période interruptive est marquée annulée (motif = la raison, annAuto),
+   et redevient normale si la date est de nouveau prévue. Les séances ajoutées à la main ne sont jamais touchées. */
+function generate(cl,c){const{out}=slots(cl,c.du,c.au,c.cren),key=s=>s.date+'|'+(s.cren||''),have=new Set(c.seances.map(key)),want=new Set();let add=0,rm=0,ann=0;
  for(const x of out){const k=x.date+'|'+x.c.id;want.add(k);if(!have.has(k)){c.seances.push({id:uid(),date:x.date,cren:x.c.id,heure:x.c.hd,titre:'',cols:MARK.map(t=>newCol(c,t)),gen:1});add++}}
- c.seances=c.seances.filter(s=>{if(!s.gen||want.has(key(s))||hasData(c,s))return true;rm++;return false});sortS(c);return{add,rm}}
+ c.seances=c.seances.filter(s=>{if(want.has(key(s))){if(s.annAuto){s.annulee=false;delete s.motif;delete s.annAuto}return true}
+  if(!s.gen)return true;if(hasData(c,s)){const r=off(s.date,cl);if(r&&!s.annulee){s.annulee=true;s.motif=r;s.annAuto=1;ann++}return true}rm++;return false});sortS(c);return{add,rm,ann}}
 function repartir(n,cl){const K=KL(cl),co=CO(cl);if(!co.cren.length){OM="⚠ Ajoutez d'abord les créneaux de la classe";return}
  const o=O(),dates=[...new Set(slots(cl,o.debut,o.fin,null).out.map(x=>x.date))];if(dates.length<n){OM='⚠ Pas assez de séances';return}
  const per=dates.length/n,cy=[...K.cycles].sort((a,b)=>(a.du||'9').localeCompare(b.du||'9'));
@@ -994,7 +998,7 @@ async function demo(){const N=[['ELEVE1','Prénom1','F'],['ELEVE2','Prénom2','F
 function genPopup(cl,n,ad,rm,det){const no=KL(cl).cycles.filter(c=>!(c.du&&c.au&&c.cren&&c.cren.length));
  modal(`<div class="gp"><div class="gpi">${n?'✅':'⚠️'}</div><h3>${n?'Séances générées':'Aucune séance générée'}</h3><p class="help" style="margin:0 0 8px">${esc(cl)}</p>
  ${n?`<p class="gpn"><b>${ad}</b> séance(s) ajoutée(s) · <b>${rm}</b> retirée(s) · ${n} cycle(s)</p>
- <table class="dl">${det.map(x=>`<tr><td><b>${esc(cyName(x.c))}</b><br><span class="help">${esc(frD(x.c.du))} → ${esc(frD(x.c.au))}</span></td><td style="text-align:right;white-space:nowrap"><b>${x.nb}</b> séance(s)${x.r.add?`<br><span class="help">+${x.r.add} ajoutée(s)</span>`:''}${x.r.rm?`<br><span class="help">−${x.r.rm} retirée(s)</span>`:''}${x.sk?`<br><span class="help">${x.sk} date(s) sans cours</span>`:''}</td></tr>`).join('')}</table>
+ <table class="dl">${det.map(x=>`<tr><td><b>${esc(cyName(x.c))}</b><br><span class="help">${esc(frD(x.c.du))} → ${esc(frD(x.c.au))}</span></td><td style="text-align:right;white-space:nowrap"><b>${x.nb}</b> séance(s)${x.r.add?`<br><span class="help">+${x.r.add} ajoutée(s)</span>`:''}${x.r.rm?`<br><span class="help">−${x.r.rm} retirée(s)</span>`:''}${x.r.ann?`<br><span class="help">${x.r.ann} annulée(s)</span>`:''}${x.sk?`<br><span class="help">${x.sk} date(s) sans cours</span>`:''}</td></tr>`).join('')}</table>
  <p class="help">Les séances déjà saisies sont conservées. Vacances, jours fériés et périodes interruptives sont exclus.</p>
  ${no.length?`<p class="help" style="color:#ffb020">⚠ Non générés faute de dates ou de créneaux : ${esc(no.map(c=>c.nom).join(', '))}</p>`:''}`
  :`<p>Aucun cycle de cette classe n'a à la fois des dates de début et de fin et au moins un créneau.</p>`}
@@ -1020,7 +1024,7 @@ function renderOrg(){const o=O(),cls=allCls(),oc=orgCl(),v=$('#view');v.dataset.
   <td>${co.cren.map(x=>`<label class="chk" style="margin:2px 0"><input type="checkbox" data-k="cyc-cr" data-id="${c.id}" value="${x.id}" ${(c.cren||[]).includes(x.id)?'checked':''}> ${esc(crLab(x))}</label>`).join('')||'<span class="help">aucun créneau</span>'}</td>
   <td>${c.du&&c.au&&c.cren?.length?`<b class="ok">${r.out.length} séance(s)</b>${r.skip.length?`<br><span class="help" title="${esc(r.skip.map(x=>frD(x.date)+' : '+x.r).join('\n'))}">${r.skip.length} retirée(s) ⓘ</span>`:''}`:'<span class="help">dates et créneaux à compléter</span>'}<br><span class="help">${c.seances.length} dans le carnet</span></td>
   <td><button class="btn s k" data-o="cy-rm" data-id="${c.id}">✕</button></td></tr>`}).join('')}</tbody></table>
- <div class="rw"><button class="btn s r" data-o="cy-add">＋ Cycle</button><span class="help">ou répartir l'année en</span><input type="number" id="nrep" min="1" max="12" value="${Math.max(3,cycles.length)}" style="width:70px" aria-label="Nombre de cycles"><button class="btn s r" data-o="rep">cycles de même durée</button><span class="sp"></span><button class="btn" data-o="gen">⚙️ Générer les séances de ${esc(oc)}</button></div></div>`;
+ <div class="rw"><button class="btn s r" data-o="cy-add">＋ Cycle</button><span class="help">ou répartir l'année en</span><input type="number" id="nrep" min="1" max="12" value="${Math.max(3,cycles.length)}" style="width:70px" aria-label="Nombre de cycles"><button class="btn s r" data-o="rep">cycles de même durée</button><span class="sp"></span><button class="btn" data-o="gen">⚙️ Générer les séances de ${esc(oc)}</button><button class="btn r" data-o="gen-all" title="Régénère les séances de toutes les classes : ajoute les séances manquantes, retire les séances vides devenues sans cours, annule les séances remplies tombées pendant des vacances ou une période interruptive">🔄 Régénérer toutes les classes</button></div></div>`;
  h+=`<div class="card"><h3>Année scolaire et vacances</h3><div class="rw"><label style="flex:1">Rentrée<input type="date" data-k="debut" value="${o.debut}"></label><label style="flex:1">Fin des cours<input type="date" data-k="fin" value="${o.fin}"></label><label>Zone<select data-k="zone">${['A','B','C','Corse'].map(z=>`<option ${o.zone===z?'selected':''}>${z}</option>`).join('')}</select></label></div>
  <label class="chk"><input type="checkbox" data-k="als" ${o.als?'checked':''}> Alsace-Moselle (Vendredi saint et 26 décembre fériés)</label>
  <label class="chk"><input type="checkbox" data-k="pent" ${o.pent?'checked':''}> Lundi de Pentecôte travaillé (journée de solidarité)</label>
@@ -1061,8 +1065,10 @@ $('#view').addEventListener('click',async e=>{const b=e.target.closest('[data-o]
  else if(a==='int-rm')o.inter.splice(+b.dataset.i,1);
  else if(a==='flip'){const m=b.dataset.m,i=o.flip.indexOf(m);if(i<0)o.flip.push(m);else o.flip.splice(i,1)}
  else if(a==='rep')repartir(Math.max(1,+$('#nrep').value||3),oc);
+ else if(a==='gen-all'){let ad=0,rm=0,an=0,n=0,nc=0;FER=WK=null;for(const cl of Object.keys(S.classes)){let u=0;for(const c of KL(cl).cycles)if(c.du&&c.au&&c.cren?.length){const r=generate(cl,c);ad+=r.add;rm+=r.rm;an+=r.ann||0;n++;u=1}nc+=u}
+  OM=n?`✅ ${nc} classe(s), ${n} cycle(s) régénérés : ${ad} séance(s) ajoutée(s), ${rm} retirée(s)${an?', '+an+' séance(s) déjà remplie(s) annulée(s) (vacances / période interruptive)':''}. Les saisies sont conservées.`:'⚠ Aucun cycle avec des dates et des créneaux';save();render();return}
  else if(a==='gen'){let ad=0,rm=0,n=0;const det=[];FER=WK=null;for(const c of K.cycles)if(c.du&&c.au&&c.cren?.length){const r=generate(oc,c);ad+=r.add;rm+=r.rm;n++;det.push({c,r,nb:c.seances.filter(x=>!x.annulee).length,sk:slots(oc,c.du,c.au,c.cren).skip.length})}
-  OM=n?`✅ ${n} cycle(s) : ${ad} séance(s) ajoutée(s), ${rm} retirée(s). Les séances déjà saisies sont conservées.`:'⚠ Aucun cycle avec des dates et des créneaux';
+  const an=det.reduce((t,x)=>t+(x.r.ann||0),0);OM=n?`✅ ${n} cycle(s) : ${ad} séance(s) ajoutée(s), ${rm} retirée(s)${an?', '+an+' annulée(s) (vacances / période interruptive)':''}. Les séances déjà saisies sont conservées.`:'⚠ Aucun cycle avec des dates et des créneaux';
   save();render();return genPopup(oc,n,ad,rm,det)}
  save();render()});
 $('#view').addEventListener('submit',e=>{if(e.target.id!=='fint')return;e.preventDefault();const f=e.target;

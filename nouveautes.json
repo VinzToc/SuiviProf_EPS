@@ -1,9 +1,16 @@
 [
   {
-    "v": "0.23.1",
+    "v": "0.23.2",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "0.23.1",
+    "date": "2026-12-09",
+    "items": [
+      "Champs d'apprentissage : nouveau choix « MCA » (multi-champs d'apprentissage), proposé pour l'APSA « Multi-activités » et reconnu à l'import de la programmation d'équipe (CoordoEPS)."
     ]
   },
   {

@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.22.1",
+    "date": "2026-12-09",
+    "items": [
+      "Import de la programmation d'équipe (CoordoEPS) : un groupe d'enseignement est aussi coché pour son enseignant co-responsable, avec ses créneaux ; la fenêtre d'import affiche 👥 et les deux enseignants du groupe."
+    ]
+  },
+  {
     "v": "0.22.0",
     "date": "2026-12-07",
     "items": [

@@ -75,6 +75,8 @@ function init(){
    '<a class="k alt" href="'+BASE+'" target="_blank" rel="noopener">Ouvrir '+NOM+' (importer la liste Pronote) ↗</a>'+
    '<div class="r" id="r" role="status"></div><button type="button" class="alt" id="x">Fermer</button></div></div>';
   document.body.appendChild(mh)}
+ /* data-boutons="page" : l'appli affiche ses propres boutons ; on branche seulement la fenêtre d'import sur [data-eps-import] */
+ if(sc&&sc.dataset.boutons==='page'){var pb=document.querySelector('[data-eps-import]');if(pb&&imp)bindImport(mr,pb);return}
  function poser(){
   if(host.isConnected)return;
   var e=dans?emplacement(host):null;

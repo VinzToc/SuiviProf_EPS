@@ -24,6 +24,7 @@ main{padding:0 14px 40px}
 .btn{border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:800;font-size:.86rem;color:#fff;cursor:pointer;background:linear-gradient(135deg,#16a9b0,#2fbf5c);box-shadow:0 4px 14px #16a9b040;min-height:40px;white-space:nowrap}
 .btn.b{background:linear-gradient(135deg,#2f9bff,#0a4fd0);box-shadow:0 4px 14px #0a4fd045}
 .btn.r{background:rgba(255,255,255,.08);border:1.5px solid var(--bd);box-shadow:none}
+.btn.o{background:linear-gradient(135deg,#ffa22b,#f06a0f);box-shadow:0 4px 16px #f06a0f55;color:#fff}.hbs{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-left:auto}.btn.hb{min-height:40px;padding:8px 12px;font-size:.8rem;text-decoration:none;display:inline-flex;align-items:center}.show-s{display:none}
 .btn.k{background:linear-gradient(135deg,#ff6b6b,#c21e1e)}
 .btn.s{padding:4px 9px;min-height:30px;font-size:.78rem;border-radius:9px}
 .btn:active{transform:scale(.97)}.btn:disabled{opacity:.4}
@@ -160,7 +161,7 @@ th.cur{box-shadow:inset 0 -3px 0 var(--c1)}th.sh.cur.fut{box-shadow:inset 0 -3px
 .wks button b{float:right;font-size:.95rem}.wks .A b{color:var(--c1)}.wks .B b{color:var(--c2)}.wks .fl{border-color:var(--c3)}.wks .vac{opacity:.35;cursor:default}.wks small{color:var(--mut)}
 .cyt{width:100%;font-size:.85rem;border-collapse:collapse}.cyt td{white-space:normal;text-align:left;vertical-align:top;background:transparent!important;padding:6px 4px}.cyt input[type=date]{padding:5px 6px;font-size:14px}
 .ok{color:var(--ok)}
-@media(max-width:600px){:root{--w0:128px;--w1:56px}.bil{--w0:150px}header{padding:10px}h1{font-size:1.1rem}.hide-s{display:none}.grid{max-height:calc(100vh - 235px)}}
+@media(max-width:600px){:root{--w0:128px;--w1:56px}.bil{--w0:150px}header{padding:10px}h1{font-size:1.1rem}.hide-s{display:none}.show-s{display:inline}.grid{max-height:calc(100vh - 235px)}}
 /* menu bas */
 main{padding-bottom:96px!important}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:rgba(4,20,36,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--bd);box-shadow:0 -6px 20px #0008}
@@ -195,9 +196,11 @@ header .ttl p{margin:4px 0 0;font-size:.7rem;font-weight:600;letter-spacing:.1em
  <select id="cls" aria-label="Classe" hidden></select>
  <span class="sp"></span>
  <span class="msg" id="st"></span>
- <button class="btn b" id="bSync" hidden title="Enregistrer les saisies dans la base MesAppsEPS Prof">💾 <span class="hide-s">MesAppsEPS Prof</span></button>
- <button class="btn r" id="bBak" title="Sauvegarder le carnet (cycles, séances, saisies et grilles CompEval) dans un fichier .json">📒 <span class="hide-s">Sauvegarder le carnet</span></button>
- <button class="btn r" id="bXls" hidden title="Exporter la feuille SuiviProf de la classe (.xlsx)">⬇ <span class="hide-s">.xlsx</span></button>
+ <span class="hbs">
+ <a class="btn r hb" id="bRet" href="https://vinztoc.github.io/MesAppsEPS_Prof/" title="Retour vers MesAppsEPS Prof"><span class="hide-s">Retour vers MesAppsEPS</span><span class="show-s">Retour</span></a>
+ <button class="btn r hb" id="bEl" data-eps-import title="Récupérer la liste des élèves depuis MesAppsEPS Prof"><span class="hide-s">Récupérer les élèves depuis MesApps EPS</span><span class="show-s">Élèves</span></button>
+ <button class="btn o hb" id="bBak" title="Sauvegarder le carnet : fichier .json sur cet appareil + envoi des données vers MesAppsEPS"><span class="hide-s">Sauvegarder le carnet</span><span class="show-s">Sauvegarder</span></button>
+ </span>
 </header>
 <main>
  <nav class="tabs" id="tabs" hidden></nav>
@@ -262,7 +265,7 @@ try{const j=JSON.parse(localStorage.getItem(LS)||localStorage.getItem('ProfNoteE
 let syncT;
 /* Carnet modifié par une autre appli de la même adresse (transfert depuis CompEval) dans un autre onglet : on recharge pour ne pas l'écraser */
 window.addEventListener('storage',ev=>{if(ev.key===LS&&!$('#ov').hidden&&$('#mo .abl'))$('#ov').hidden=true;if(ev.key===MC.KEY){render();return}if(ev.key===CT_KEY){if(ctSyncAll()){save();render()}return}if(ev.key!==LS||!ev.newValue)return;try{const j=JSON.parse(ev.newValue);if(j&&j.classes){S=j;FER=WK=null;render()}}catch(e){}});
-function save(){FER=WK=null;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(syncT);syncT=setTimeout(()=>sync(true),2500)}
+function save(){FER=WK=null;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(syncT);syncT=setTimeout(()=>{sync(true);autoTick()},2500)}
 const C=()=>S.classes[S.classe]||(S.classes[S.classe]={cycles:[],disp:[],tab:null});
 const cy=()=>C().cycles.find(c=>c.id===C().tab);
 /* Groupes d'enseignement (eps-core v2.5) : l'élève garde sa classe et peut appartenir à un ou plusieurs groupes (champ « groupes »).
@@ -484,9 +487,9 @@ function fitGrid(){const g=document.querySelector('#view .grid.main');if(!g)retu
 addEventListener('resize',fitGrid);
 function render(){const cl=allCls(),has=E.length>0,V=S.view==='org'||S.view==='bilan'?S.view:'carnet';
  document.querySelectorAll('#bnav [data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===V));
- $('#cls').hidden=!has||V==='org';$('#bSync').hidden=$('#bXls').hidden=!has||V==='org';$('#tabs').hidden=!has||V!=='carnet';
+ $('#cls').hidden=!has||V==='org';$('#tabs').hidden=!has||V!=='carnet';
  if(V==='org')return renderOrg();
- if(!has){$('#view').innerHTML=`<div class="empty"><b>Aucune liste d'élèves sur cet appareil</b>Utilisez le bouton <b>👥 Import des élèves depuis MesAppsEPS</b> du bandeau en haut de l'écran.<div class="bar" style="justify-content:center;margin-top:16px"><button class="btn r" data-g="demo">🧪 Essayer avec une classe exemple</button></div></div>`;return}
+ if(!has){$('#view').innerHTML=`<div class="empty"><b>Aucune liste d'élèves sur cet appareil</b>Utilisez le bouton <b>Récupérer les élèves depuis MesApps EPS</b> en haut de l'écran.<div class="bar" style="justify-content:center;margin-top:16px"><button class="btn r" data-g="demo">🧪 Essayer avec une classe exemple</button></div></div>`;return}
  if(!cl.includes(S.classe))S.classe=cl[0];
  {const G=grpCls(),opt=c=>`<option value="${esc(c)}" ${c===S.classe?'selected':''}>${esc(c)}</option>`;
   $('#cls').innerHTML=G.length?`<optgroup label="Classes">${cl.filter(c=>!G.includes(c)).map(opt).join('')}</optgroup><optgroup label="Groupes d'enseignement">${G.map(opt).join('')}</optgroup>`:cl.map(opt).join('')}
@@ -882,9 +885,11 @@ function dispModal(){const K=C(),L=pupils(),nm=id=>{const e=E.find(x=>x.id===id)
  m.querySelector('#f').onsubmit=ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));K.disp.push(d);save();render();dispModal()}})}
 
 function setModal(){modal(`<h3>⚙️ Réglages</h3>
- <div class="card"><h3>Liste des élèves</h3><p class="help">${E.length} élève(s) dans la base locale. Pour importer ou mettre à jour la liste, utilisez le bouton « 👥 Import des élèves depuis MesAppsEPS » du bandeau en haut de l'écran.</p><div class="bar"><button class="btn r" data-g="demo">🧪 Classe exemple</button></div></div>
- <div class="card"><h3>Sauvegarde du carnet</h3><p class="help">Le carnet (structure des cycles, séances, colonnes et saisies) est conservé sur cet appareil. La sauvegarde .json (également accessible par le bouton « 📒 » en haut de page) contient le carnet <b>et les grilles / évaluations CompEval</b> : elle permet de le transférer sur un autre appareil.</p><div class="bar"><button class="btn r" data-g="json">⬇ Sauvegarder (.json)</button><button class="btn r" data-g="rjson">⬆ Restaurer</button></div><p class="msg" id="sm"></p></div>
- <div class="bar"><span class="sp"></span><button class="btn r" data-m="close">Fermer</button></div>`)}
+ <div class="card"><h3>Liste des élèves</h3><p class="help">${E.length} élève(s) dans la base locale. Pour importer ou mettre à jour la liste, utilisez le bouton « Récupérer les élèves depuis MesApps EPS » en haut de l'écran.</p><div class="bar"><button class="btn r" data-g="demo">🧪 Classe exemple</button></div></div>
+ <div class="card"><h3>Sauvegarde automatique</h3><p class="help" id="aust">…</p><div class="bar" id="aubt"></div></div>
+ <div class="card"><h3>Export Excel</h3><p class="help">Feuille SuiviProf de la classe affichée (${esc(S.classe||'aucune classe')}) au format .xlsx, avec les noms, prénoms et classes des élèves.</p><div class="bar"><button class="btn r" data-g="xls" ${S.classe&&S.classes[S.classe]?'':'disabled'}>⬇ Exporter la classe (.xlsx)</button></div></div>
+ <div class="card"><h3>Sauvegarde du carnet</h3><p class="help">Le carnet (structure des cycles, séances, colonnes et saisies) est conservé sur cet appareil. La sauvegarde .json (également faite par le bouton orange « Sauvegarder le carnet » en haut de page, qui envoie aussi les données vers MesAppsEPS) contient le carnet <b>et les grilles / évaluations CompEval</b> : elle permet de le transférer sur un autre appareil.</p><div class="bar"><button class="btn r" data-g="json">⬇ Sauvegarder (.json)</button><button class="btn r" data-g="rjson">⬆ Restaurer</button></div><p class="msg" id="sm"></p></div>
+ <div class="bar"><span class="sp"></span><button class="btn r" data-m="close">Fermer</button></div>`,()=>autoEtat())}
 
 /* ───── Lien avec MesAppsEPS Prof ───── */
 function lignes(eid,classe){const K=S.classes[classe];if(!K)return[];const out=[];
@@ -927,6 +932,40 @@ async function sync(quiet){const st=$('#st');try{let n=0;
   for(const e of E){const cs=carnetsOf(e).filter(c=>S.classes[c]);if(!cs.length)continue;const l=cs.flatMap(c=>lignes(e.id,c).map(o=>cs.length>1||c!==e.classe?Object.assign({Carnet:c},o):o));const had=e.ext&&e.ext[APP];if(!l.length&&!had)continue;await EPS.setExt(APP,e.id,{lignes:l});n+=l.length}
   st.style.color='var(--ok)';st.textContent=quiet?'✓ enregistré':`✅ ${n} ligne(s) enregistrée(s) dans MesAppsEPS Prof`;E=await EPS.all();return true}
  catch(x){st.style.color='var(--ko)';st.textContent='❌ '+(x.message||x);return false}}
+/* ───── Bouton orange : .json sur l'appareil + envoi immédiat vers MesAppsEPS (+ écriture dans le dossier de sauvegarde automatique) ───── */
+async function sauvegarderTout(){const ok=await sync(true);sauvegarderCarnet();
+ if(ASV.dir&&!ASV.ok)await autoReprendre(true);else autoTick(true);
+ if(ok){const st=$('#st');st.style.color='var(--ok)';st.textContent='✅ Carnet sauvegardé (.json) et envoyé vers MesAppsEPS'}}
+/* ───── Sauvegarde automatique dans un dossier de l'ordinateur (Chrome / Edge).
+   Par défaut : le dossier choisi dans MesAppsEPS Prof (sauvegarde automatique du portail, même adresse → même base « MesAppsEPS_cfg »).
+   Fichiers : SuiviProf_carnet_auto.json (toujours le plus récent) + SuiviProf_carnet_AAAA-MM-JJ.json (7 derniers jours). ───── */
+const ASV={dispo:!!window.showDirectoryPicker,dir:null,ok:false,src:'',dernier:0,fp:''};window.SP_ASV=ASV;
+const cfgDB=(m,f)=>new Promise((ok,ko)=>{const r=indexedDB.open('MesAppsEPS_cfg',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>ko(r.error);r.onsuccess=()=>{const t=r.result.transaction('k',m),st=t.objectStore('k'),q=f(st);t.oncomplete=()=>{ok(q&&q.result);r.result.close()};t.onerror=()=>ko(t.error)}});
+const autoObj=()=>({format:'SuiviProf-sauvegarde',v:2,date:new Date().toISOString(),carnet:S,compeval:ceRead()});
+function autoFp(){const t=JSON.stringify([S,localStorage.getItem(CE_KEY)]);let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return t.length+':'+h}
+async function autoEcrire(force){const d=ASV.dir;if(!d||!ASV.ok)return false;if(!Object.keys(S.classes||{}).length)return false;const fp=autoFp();if(!force&&fp===ASV.fp)return false;
+ const txt=JSON.stringify(autoObj()),jour=today();
+ for(const nom of['SuiviProf_carnet_auto.json','SuiviProf_carnet_'+jour+'.json']){const fh=await d.getFileHandle(nom,{create:true}),w=await fh.createWritable();await w.write(txt);await w.close()}
+ try{const v=[];for await(const[n]of d.entries())if(/^SuiviProf_carnet_\d{4}-\d\d-\d\d\.json$/.test(n))v.push(n);v.sort().slice(0,-7).forEach(n=>d.removeEntry(n).catch(()=>{}))}catch(e){}
+ ASV.fp=fp;ASV.dernier=Date.now();try{localStorage.setItem(BAK_LS,Date.now())}catch(e){}bakBadge();return true}
+async function autoTick(force){if(!ASV.dir||!ASV.ok)return;try{if(await autoEcrire(force))autoEtat()}catch(e){ASV.ok=false;autoEtat()}}
+async function autoInit(){if(!ASV.dispo)return;try{let d=await cfgDB('readonly',st=>st.get('suiviprof_dossier')),src='perso';if(d===null){src='off'}else if(!d){d=await cfgDB('readonly',st=>st.get('dossier'));src='portail'}ASV.src=src;
+  if(d){ASV.dir=d;ASV.src=src;ASV.ok=(await d.queryPermission({mode:'readwrite'}))==='granted'}}catch(e){}
+ autoEtat();setInterval(autoTick,60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)autoTick()});addEventListener('pagehide',()=>autoTick())}
+async function autoChoisir(){try{const d=await window.showDirectoryPicker({id:'mesappseps',mode:'readwrite'});await cfgDB('readwrite',st=>st.put(d,'suiviprof_dossier'));ASV.dir=d;ASV.src='perso';ASV.ok=true;await autoEcrire(true);autoEtat()}catch(e){if(e.name!=='AbortError'){const m=$('#aust');if(m)m.textContent='❌ '+e.message}}}
+async function autoPortail(){try{await cfgDB('readwrite',st=>st.delete('suiviprof_dossier'))}catch(e){}ASV.dir=null;ASV.ok=false;await autoInit();if(ASV.dir&&!ASV.ok)await autoReprendre();autoEtat()}
+async function autoReprendre(q){try{ASV.ok=(await ASV.dir.requestPermission({mode:'readwrite'}))==='granted';if(ASV.ok)await autoEcrire(true)}catch(e){ASV.ok=false}autoEtat()}
+async function autoStop(){try{await cfgDB('readwrite',st=>st.put(null,'suiviprof_dossier'))}catch(e){}ASV.dir=null;ASV.ok=false;ASV.src='off';autoEtat()}
+function autoEtat(){const p=$('#aust'),b=$('#aubt'),bk=$('#bBak');
+ if(bk)bk.dataset.auto=ASV.dir&&ASV.ok?'1':'';
+ if(!p||!b)return;const nm=ASV.dir?esc(ASV.dir.name):'',ori=ASV.src==='portail'?' (dossier choisi dans MesAppsEPS Prof)':'';
+ if(!ASV.dispo){p.innerHTML='📱 Sauvegarde automatique <b>indisponible</b> sur tablette ou téléphone : utilisez le bouton orange « Sauvegarder le carnet ».';b.innerHTML='';return}
+ if(!ASV.dir){p.innerHTML='Sauvegarde automatique <b>inactive</b>. '+(ASV.src==='off'?'':'Aucun dossier n\'est choisi dans MesAppsEPS Prof (Sauvegarde automatique du portail). ')+'Choisissez un dossier de votre ordinateur (ou de votre ENT synchronisé) : le carnet y sera enregistré dès qu\'il change, avec les 7 derniers jours conservés.';
+  b.innerHTML='<button class="btn" data-g="auon">📁 Choisir un dossier</button>'+(ASV.src==='off'?'<button class="btn r" data-g="aupo">Reprendre le dossier de MesAppsEPS</button>':'');return}
+ if(!ASV.ok){p.innerHTML='Sauvegarde automatique <b>en pause</b> : le navigateur demande d\'autoriser le dossier « '+nm+' »'+ori+'. Le bouton orange « Sauvegarder le carnet » le réautorise aussi.';
+  b.innerHTML='<button class="btn" data-g="aure">Autoriser et reprendre</button><button class="btn r" data-g="auon">Choisir un autre dossier</button><button class="btn r" data-g="auoff">Désactiver</button>';return}
+ p.innerHTML='✅ Sauvegarde automatique <b>active</b> dans « '+nm+' »'+ori+(ASV.dernier?' · dernière écriture à '+new Date(ASV.dernier).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'')+'. Fichiers : SuiviProf_carnet_auto.json et une copie par jour (7 jours).';
+ b.innerHTML=(ASV.src==='portail'?'':'<button class="btn r" data-g="aupo">Utiliser le dossier de MesAppsEPS</button>')+'<button class="btn r" data-g="auon">Choisir un autre dossier</button><button class="btn r" data-g="auoff">Désactiver</button>'}
 async function exportX(){if(!await sync())return;const st=$('#st');
  try{const b=await EPS.exportXLSX({ids:pupils().map(e=>e.id),apps:[APP]});EPS.downloadXLSX(b,`SuiviProf_${S.classe.replace(/[^\w-]+/g,'_')}_${today()}.xlsx`);st.textContent='⬇ Export lancé'}
  catch(x){st.style.color='var(--ko)';st.textContent='❌ '+(x.message||x)}}
@@ -1096,6 +1135,8 @@ document.addEventListener('click',async e=>{const g=e.target.closest('[data-g]')
  if(k==='list')$('#fList').click();else if(k==='demo')demo();else if(k==='cycle')cycleModal();else if(k==='ecycle')cycleModal(cy());
  else if(k==='seance')seanceModal();else if(k==='disp')dispModal();
  else if(k==='json')sauvegarderCarnet($('#sm'))
+ else if(k==='xls'){close();exportX()}
+ else if(k==='auon')autoChoisir();else if(k==='aure')autoReprendre();else if(k==='auoff')autoStop();else if(k==='aupo')autoPortail()
  else if(k==='rjson')$('#fJson').click()});
 $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,c=cy();
  const s=c&&c.seances.find(x=>x.id===b.dataset.s),col=c&&allCols(c).find(x=>x.col.id===b.dataset.c)?.col;
@@ -1137,7 +1178,7 @@ addEventListener('resize',()=>{TIP.hidden=true});
 $('#view').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const td=e.target.closest('td'),tr=td.parentElement,i=[...tr.children].indexOf(td);
  const nx=(e.shiftKey?tr.previousElementSibling:tr.nextElementSibling)?.children[i]?.querySelector('input');e.target.blur();nx&&nx.focus()});
 $('#cls').onchange=e=>{S.classe=e.target.value;AUTO=true;save();render()};
-$('#bBak').onclick=()=>sauvegarderCarnet();$('#bSync').onclick=()=>sync();$('#bXls').onclick=exportX;
+$('#bBak').onclick=()=>sauvegarderTout();
 /* Fichier Pronote réunissant plusieurs classes : proposer un groupe d'enseignement (comme le portail, eps-core v2.5) */
 function choixGroupe(a){return new Promise(ok=>{modal(`<h3>👥 Groupe d'enseignement ?</h3><p class="help">Ce fichier réunit ${a.n} élève(s) de ${a.classes.length} classes : ${a.classes.map(c=>esc(c.nom||'?')+' ('+c.n+')').join(', ')}.</p>
  <label>Nom du groupe<input id="grn" value="${esc(a.suggestion||'')}"></label><p class="help">Les élèves gardent leur classe et sont ajoutés à ce groupe, qui devient un carnet dans SuiviProf (comme une classe).</p>
@@ -1154,12 +1195,12 @@ $('#fList').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if
 $('#fJson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const msg=restaurerCarnet(j);close();render();$('#st').style.color='var(--ok)';$('#st').textContent='✅ Carnet restauré.'+msg}catch(x){const m=$('#sm')||$('#st');if(m)m.textContent='❌ '+x.message}};
 
 $('#apsaL').innerHTML=Object.keys(APSA).map(a=>`<option value="${esc(a)}">`).join('');
-(async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}try{E=await EPS.all()}catch(x){E=[]}S.view='';ceSyncGrids();if(ctSyncAll())save();render();bakBadge()})();
+(async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}try{E=await EPS.all()}catch(x){E=[]}S.view='';ceSyncGrids();if(ctSyncAll())save();render();bakBadge();autoInit()})();
 if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 <script src="nouveautes.js" defer></script>
-<script src="portail-barre.js" data-pdc="prof" defer></script>
+<script src="portail-barre.js" data-pdc="prof" data-boutons="page" defer></script>
 <script src="footer.js" data-pdc="prof" defer></script>
 </body>
 </html>

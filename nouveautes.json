@@ -1,5 +1,13 @@
 [
   {
+    "v": "0.22.0",
+    "date": "2026-12-07",
+    "items": [
+      "En-tête allégé : le bouton orange « Sauvegarder le carnet » enregistre le fichier .json sur l'appareil ET envoie les données vers MesAppsEPS. Les boutons « Retour vers MesAppsEPS » et « Récupérer les élèves depuis MesApps EPS » prennent la même forme. L'ancien bouton « MesAppsEPS Prof » est supprimé (l'envoi se fait aussi automatiquement après chaque saisie) et l'export .xlsx passe dans Réglages.",
+      "Sauvegarde automatique (ordinateur, Chrome / Edge) : le carnet est enregistré dès qu'il change dans le dossier choisi pour la sauvegarde automatique de MesAppsEPS Prof (par défaut), ou dans un autre dossier (Réglages). Fichiers : SuiviProf_carnet_auto.json + une copie par jour (7 jours). Si le navigateur demande une nouvelle autorisation, un appui sur « Sauvegarder le carnet » la donne."
+    ]
+  },
+  {
     "v": "0.21.2",
     "date": "2026-12-07",
     "items": [

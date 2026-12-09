@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.23.0",
+    "date": "2026-12-09",
+    "titre": "Régénérer les séances",
+    "items": [
+      "Organisation annuelle : nouveau bouton « 🔄 Régénérer toutes les classes », à côté de « Générer les séances » de la classe choisie.",
+      "À chaque génération, une séance déjà remplie qui tombe pendant des vacances, un jour férié ou une période interruptive est marquée annulée, avec la raison comme motif ; ses saisies sont conservées. Les séances vides devenues sans cours sont retirées, et les séances redevenues possibles (interruption retirée) sont rétablies.",
+      "Les séances ajoutées à la main ne sont jamais modifiées."
+    ]
+  },
+  {
     "v": "0.22.3",
     "date": "2026-12-09",
     "items": [

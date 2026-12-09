@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.23.1",
+    "date": "2026-12-09",
+    "items": [
+      "Champs d'apprentissage : nouveau choix « MCA » (multi-champs d'apprentissage), proposé pour l'APSA « Multi-activités » et reconnu à l'import de la programmation d'équipe (CoordoEPS)."
+    ]
+  },
+  {
     "v": "0.23.0",
     "date": "2026-12-09",
     "titre": "Régénérer les séances",

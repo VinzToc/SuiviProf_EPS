@@ -1,16 +1,23 @@
 [
   {
+    "v": "0.22.3",
+    "date": "2026-12-09",
+    "items": [
+      "Import de la programmation d'équipe (CoordoEPS) : les co-responsables ne concernent plus que les sections sportives et les groupes projets ; un groupe d'enseignement est coché seulement pour son enseignant responsable."
+    ]
+  },
+  {
     "v": "0.22.2",
     "date": "2026-12-09",
     "items": [
-      "Import de la programmation d'équipe (CoordoEPS) : un groupe d'enseignement est coché pour chacun de ses trois enseignants possibles (enseignant et deux co-responsables, menus d'activités de 1re et Terminale)."
+      "Import CoordoEPS : second co-responsable (précisé en 0.22.3 : sections sportives et groupes projets)."
     ]
   },
   {
     "v": "0.22.1",
     "date": "2026-12-09",
     "items": [
-      "Import de la programmation d'équipe (CoordoEPS) : un groupe d'enseignement est aussi coché pour son enseignant co-responsable, avec ses créneaux ; la fenêtre d'import affiche 👥 et les deux enseignants du groupe."
+      "Import CoordoEPS : prise en compte des enseignants co-responsables (précisé en 0.22.3 : sections sportives et groupes projets)."
     ]
   },
   {

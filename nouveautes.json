@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.22.2",
+    "date": "2026-12-09",
+    "items": [
+      "Import de la programmation d'équipe (CoordoEPS) : un groupe d'enseignement est coché pour chacun de ses trois enseignants possibles (enseignant et deux co-responsables, menus d'activités de 1re et Terminale)."
+    ]
+  },
+  {
     "v": "0.22.1",
     "date": "2026-12-09",
     "items": [

@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.25.0",
+    "date": "2026-12-07",
+    "items": [
+      "Le titre et les boutons ＋ / ⋯ d'une séance restent toujours visibles à droite des colonnes Élève / Classe quand on fait défiler le carnet (ils étaient masqués sur téléphone). Nouveau bouton ＋ dans l'en-tête « Élève » : ajouter un élève à la classe (nom, prénom, sexe, date de naissance facultative) ; il est enregistré dans la base MesAppsEPS, donc visible aussi dans le portail et les autres applis. Pour un groupe, on indique en plus la classe de l'élève."
+    ]
+  },
+  {
     "v": "0.24.1",
     "date": "2026-12-11",
     "titre": "Import CoordoEPS : association des classes",

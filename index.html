@@ -57,8 +57,7 @@ tfoot td{position:sticky;bottom:0;background:#08192a!important;color:var(--c3);f
 tfoot .st0,tfoot .st1{z-index:5}
 .sg{border-left:3px solid var(--c1)!important}
 .sh{min-width:120px;text-align:left;padding:4px 8px}
-/* le titre et les boutons d'une séance restent visibles à droite des colonnes Élève / Classe quand on fait défiler */
-.shi{position:sticky;left:calc(var(--w0) + var(--w1) + 6px);display:inline-block;max-width:calc(100vw - var(--w0) - var(--w1) - 40px)}
+
 .st0 .addel{float:right;min-height:30px;min-width:30px;padding:0 8px;font-size:1.05rem;font-weight:900;border-radius:9px;margin:-4px 0 0 4px}
 .sh b{display:block;font-size:.9rem;color:var(--c3)}
 .sh small{color:var(--mut);display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis}
@@ -168,7 +167,8 @@ th.cur{box-shadow:inset 0 -3px 0 var(--c1)}th.sh.cur.fut{box-shadow:inset 0 -3px
 .wks button b{float:right;font-size:.95rem}.wks .A b{color:var(--c1)}.wks .B b{color:var(--c2)}.wks .fl{border-color:var(--c3)}.wks .vac{opacity:.35;cursor:default}.wks small{color:var(--mut)}
 .cyt{width:100%;font-size:.85rem;border-collapse:collapse}.cyt td{white-space:normal;text-align:left;vertical-align:top;background:transparent!important;padding:6px 4px}.cyt input[type=date]{padding:5px 6px;font-size:14px}
 .ok{color:var(--ok)}
-@media(max-width:600px){:root{--w0:128px;--w1:56px}.bil{--w0:150px}header{padding:10px}h1{font-size:1.1rem}.hide-s{display:none}.show-s{display:inline}.grid{max-height:calc(100vh - 235px)}}
+@media(max-width:600px){thead tr.r1 th{height:96px}thead tr.r2 th{top:96px}.sh b{font-size:.82rem}.sh .ac{display:flex;margin:6px 0 2px;gap:8px}
+:root{--w0:128px;--w1:56px}.bil{--w0:150px}header{padding:10px}h1{font-size:1.1rem}.hide-s{display:none}.show-s{display:inline}.grid{max-height:calc(100vh - 235px)}}
 /* menu bas */
 main{padding-bottom:96px!important}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:rgba(4,20,36,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--bd);box-shadow:0 -6px 20px #0008}
@@ -538,7 +538,7 @@ function renderCycle(){const c=cy(),L=pupils(),v=$('#view');
  if(!nbS){v.innerHTML=h+`<div class="empty"><b>Ce cycle ne contient pas encore de séance</b>Créez une séance : l'application ouvre un groupe de colonnes daté (appel, tenue, dispense, infirmerie et comportement par défaut), auquel vous ajoutez les colonnes utiles. Avec des dates de cycle et des créneaux (📅 Organisation annuelle), toutes les séances sont générées automatiquement.<div class="bar" style="justify-content:center;margin-top:14px"><button class="btn r" data-g="ecycle">📅 Dates et créneaux du cycle</button><button class="btn" data-g="seance">＋ Nouvelle séance</button></div></div>`;return}
  const span=s=>folded(s)||!s.cols.length?1:s.cols.length;
  h+=`<div class="grid main"><table><thead><tr class="r1"><th class="st0" rowspan="2">Élève<button class="btn s addel" data-a="addel" title="Ajouter un élève à cette classe (enregistré aussi dans MesAppsEPS)" aria-label="Ajouter un élève">＋</button></th><th class="st1" rowspan="2">Classe</th>`
-  +c.seances.map((s,i)=>`<th class="sh sg${s.date>today()?' fut':''}${s.annulee?' ann':''}${s.date===today()?' today':''}${s.id===FOC?' cur':''}" data-sid="${s.id}" colspan="${span(s)}"><div class="shi"><b>S${i+1} · ${esc(frD(s.date))}${s.heure?' · '+esc(s.heure.replace(':','h')):''}<span class="ac"><button class="btn s r ico" data-a="addcol" data-s="${s.id}" title="Ajouter une colonne" aria-label="Ajouter une colonne">＋</button>${folded(s)?'':`<button class="btn s r" data-a="fold" data-s="${s.id}" title="Replier la séance">▾ Replier</button>`}<button class="btn s r ico" data-a="smenu" data-s="${s.id}" title="Date, intitulé, annulation de la séance" aria-label="Options de la séance">⋯</button></span></b><small>${s.annulee?'Annulée '+esc(s.motif||''):esc(s.titre||'')}</small></div></th>`).join('')
+  +c.seances.map((s,i)=>`<th class="sh sg${s.date>today()?' fut':''}${s.annulee?' ann':''}${s.date===today()?' today':''}${s.id===FOC?' cur':''}" data-sid="${s.id}" colspan="${span(s)}"><div class="shi"><b>S${i+1} · ${esc(frD(s.date))}${s.heure?' · '+esc(s.heure.replace(':','h')):''}<span class="ac"><button class="btn s r ico" data-a="addcol" data-s="${s.id}" title="Ajouter une colonne" aria-label="Ajouter une colonne">＋</button>${folded(s)?'':`<button class="btn s r" data-a="fold" data-s="${s.id}" title="Replier la séance">▾<span class="hide-s"> Replier</span></button>`}<button class="btn s r ico" data-a="smenu" data-s="${s.id}" title="Date, intitulé, annulation de la séance" aria-label="Options de la séance">⋯</button></span></b><small>${s.annulee?'Annulée '+esc(s.motif||''):esc(s.titre||'')}</small></div></th>`).join('')
   +`</tr><tr class="r2">`
   +c.seances.map(s=>folded(s)||!s.cols.length?`<th class="sg${s.date>today()?' fut':''}">${folded(s)?`<span class="fold">${s.annulee?'annulée':s.date>today()?'à venir':hasData(c,s)?'repliée':'non saisie'}</span><button class="btn s fd" data-a="fold" data-s="${s.id}" title="Afficher les colonnes de la séance">▸ Déplier</button>`:`<button class="ch add" data-a="addcol" data-s="${s.id}">＋</button>`}</th>`
    :s.cols.map((col,j)=>`<th class="${j?'':'sg'}${MARK.includes(col.type)?' mk':' cv'}"><button class="ch" data-a="col" data-s="${s.id}" data-c="${col.id}" title="Modifier la colonne"><span class="ci">${T(col).i}</span>${esc(col.nom)}${col.type==='conv'&&convNew(col)?' <span title="Version plus récente dans MultiConvert">🆕</span>':''}<small><span class="code">${col.code}</span>${MARK.includes(col.type)?'':' '+esc(col.cat)}</small></button>${col.type==='appel'?`<br><button class="btn s b" data-a="allp" data-c="${col.id}">Tous P</button>`:''}</th>`).join('')).join('')
@@ -549,7 +549,7 @@ function renderCycle(){const c=cy(),L=pupils(),v=$('#view');
  v.innerHTML=h;
  const n=v.querySelector('.grid');if(sc){n.scrollLeft=sc[0];n.scrollTop=sc[1]}
  else{const ths=[...n.querySelectorAll('th[data-sid]')],t=n.querySelector(`th[data-sid="${FOC}"]`)||ths.filter(x=>(c.seances.find(y=>y.id===x.dataset.sid)||{}).date<=today()).pop();
-  if(t){const st=n.querySelector('thead .st1');n.scrollLeft=Math.max(0,t.offsetLeft-st.offsetLeft-st.offsetWidth-12)}}
+  if(t){const st=n.querySelector('thead .st1');n.scrollLeft=Math.max(0,t.offsetLeft-st.offsetLeft-st.offsetWidth)}}
  fitGrid()}
 
 function txtShort(c,s,col,eid){const t=T(col),v=raw(c,col,eid);if(col.type==='dispense'){return v||dispAuto(eid,s.date)}

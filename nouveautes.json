@@ -1,5 +1,15 @@
 [
   {
+    "v": "0.24.1",
+    "date": "2026-12-11",
+    "titre": "Import CoordoEPS : association des classes",
+    "items": [
+      "Les noms prévus par le coordonnateur sont reconnus même s'ils diffèrent de Pronote : espaces, tirets, soulignés, majuscules, accents, « groupe », « EPS », « seconde / 2nde », « première / 1re », « terminale / Tle », nom contenu dans l'autre ou très proche (ex. « 2GATL_1 » → « 2GATL1 », « TLOG-TMS (BEN) » → « TLOG_TMS_BEN »).",
+      "Chaque classe à importer affiche son statut : ✓ reconnue, ✓ association mémorisée, ≈ proposée (à vérifier) ou ⚠ à associer. Une classe sans correspondance doit être associée à une classe ou un groupe de votre liste, gardée volontairement sous son nom prévu, ou décochée : plus aucune classe n'est importée « à l'aveugle » dans une classe sans élèves.",
+      "Sous la liste, les classes et groupes de votre liste Pronote qui restent sans programmation sont indiqués. Vos associations sont retenues pour les imports suivants."
+    ]
+  },
+  {
     "v": "0.24.0",
     "date": "2026-12-07",
     "items": [

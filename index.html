@@ -1125,29 +1125,60 @@ function progSrc(){let loc=null;try{loc=JSON.parse(localStorage.getItem(PROG_LS)
  <div class="bar"><button class="btn b" id="pfi">📂 Choisir le fichier .json</button>${loc&&loc.classes&&Object.keys(loc.classes).length?'<button class="btn r" id="plo">Depuis CoordoEPS sur cet appareil</button>':''}<span class="sp"></span><button class="btn r" data-m="close">Annuler</button></div><p class="msg" id="pm"></p>`,m=>{
   m.querySelector('#pfi').onclick=()=>$('#fProg').click();const l=m.querySelector('#plo');if(l)l.onclick=()=>progModal({...loc,format:'CoordoEPS'})})}
 $('#fProg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.format!=='CoordoEPS'||!j.classes)throw new Error("ce fichier n'est pas une programmation CoordoEPS");progModal(j)}catch(x){const m=$('#pm');if(m){m.style.color='var(--ko)';m.textContent='❌ '+x.message}}};
-function progModal(P){const pr=P.profs||[],pnm=id=>{const p=pr.find(x=>x.id===id);return p?(p.nom+' '+(p.prenom||'')).trim():''},mine=allCls();
+/* ───── Association des classes prévues (CoordoEPS) avec les classes et groupes réels (liste Pronote) ───── */
+const MATCH_ABR=[[/\bsecondes?(?![a-z])|\b2\s*nde?s?(?![a-z])/g,'2'],[/\bpremieres?(?![a-z])|\b1\s*(?:ere|re|e)(?![a-z])/g,'1'],[/\bterminales?(?![a-z])|\bterm(?![a-z])|\btle(?![a-z])/g,'t'],[/\b(?:groupes?|grp|gr|classe|eps)\b/g,' ']];
+function mNorm(v){let t=String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[_\-.()\[\]\/]+/g,' ');for(const[r,x]of MATCH_ABR)t=t.replace(r,x);return t.replace(/[^a-z0-9]/g,'').replace(/(^|[a-z])0+(\d)/g,'$1$2')}
+function mToks(v){return String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(t=>t&&!['groupe','groupes','grp','gr','classe','eps'].includes(t))}
+function mLev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function mScore(a,b){const x=mNorm(a),y=mNorm(b);if(!x||!y)return 0;if(x===y)return 100;
+ let s=0;if(Math.min(x.length,y.length)>=3&&(x.includes(y)||y.includes(x)))s=Math.max(s,72+Math.round(14*Math.min(x.length,y.length)/Math.max(x.length,y.length)));
+ const A=new Set(mToks(a)),B=new Set(mToks(b)),I=[...A].filter(t=>B.has(t)).length,U=new Set([...A,...B]).size;if(U)s=Math.max(s,Math.round(78*I/U));
+ const d=mLev(x,y),L=Math.max(x.length,y.length);if(L>=3&&d<=Math.max(1,Math.floor(L/5)))s=Math.max(s,Math.round(85-12*d));return s}
+/* proposition pour chaque classe prévue : association mémorisée, sinon meilleur score (≥ 60), sans attribuer deux fois la même classe réelle */
+function mPropose(planned,mine){const R={},used=new Set(),pm=S.progMap||{};
+ for(const p of planned){if(mine.includes(p)){R[p]={c:p,st:'same'};used.add(p)}}
+ for(const p of planned){if(R[p])continue;const m=pm[p];if(m&&mine.includes(m)&&!used.has(m)){R[p]={c:m,st:'memo'};used.add(m)}}
+ const pairs=[];for(const p of planned){if(R[p])continue;for(const c of mine)if(!used.has(c)){const sc=mScore(p,c);if(sc>=60)pairs.push([sc,p,c])}}
+ pairs.sort((x,y)=>y[0]-x[0]);for(const[sc,p,c]of pairs){if(R[p]||used.has(c))continue;R[p]={c,st:sc>=100?'same':'auto',sc};used.add(c)}
+ for(const p of planned)if(!R[p])R[p]={c:'',st:'none'};return R}
+function progModal(P){const pr=P.profs||[],pnm=id=>{const p=pr.find(x=>x.id===id);return p?(p.nom+' '+(p.prenom||'')).trim():''},mine=allCls(),gset=new Set(E.flatMap(grpOf));
  const cls=Object.keys(P.classes).filter(cl=>{const k=P.classes[cl];return(k.cren||[]).length||(k.cycles||[]).length}).sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
  /* co-responsables CoordoEPS : seulement sections sportives et groupes projets */
  const coOk=k=>['Section sportive','Groupe projet'].includes(k.niveau);
  const teach=(pid,cl)=>{const k=P.classes[cl];return k.prof===pid||(coOk(k)&&(k.prof2===pid||k.prof3===pid))||(k.cren||[]).some(c=>c.prof===pid)};
- const nz=v=>String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
- const guess=cl=>{const m=(S.progMap||{})[cl];if(m&&mine.includes(m))return m;return mine.find(c=>nz(c)===nz(cl))||''};
+ const PROP=mPropose(cls,mine),ST={same:['✓ reconnue','ok'],memo:['✓ association mémorisée','ok'],auto:['≈ proposé : vérifiez','wa'],none:['⚠ à associer','ko'],keep:['nom prévu conservé (sans élèves)','wa']};
+ const optsMine=v=>{const C=mine.filter(c=>!gset.has(c)),G=mine.filter(c=>gset.has(c));const o=L=>L.map(c=>`<option value="${esc(c)}" ${c===v?'selected':''}>${esc(c)}</option>`).join('');
+  return (C.length?`<optgroup label="Classes">${o(C)}</optgroup>`:'')+(G.length?`<optgroup label="Groupes">${o(G)}</optgroup>`:'')};
  modal(`<h3>📥 Programmation ${esc(P.etab||'de l\'équipe')} ${esc(P.annee||'')}</h3><p class="help">Préparée par ${esc(P.auteur||'le coordonnateur')}${P.genere?' le '+esc(new Date(P.genere).toLocaleDateString('fr-FR')):''} · ${cls.length} classe(s) programmée(s).</p>
  <form id="f"><label>Je suis<select name="me"><option value="">— toute l'équipe (toutes les classes) —</option>${pr.map(p=>`<option value="${esc(p.id)}">${esc(pnm(p.id))}</option>`).join('')}</select></label>
- <label>Classes à importer</label><div class="refs" id="pcl" style="max-height:300px"></div>
- <p class="help">La programmation a été préparée avec des noms de classes prévus, avant les listes Pronote. Si un nom prévu ne correspond pas à votre liste, choisissez la classe réelle dans le menu (ou gardez le nom prévu).</p>
+ <label>Classes à importer → classe ou groupe de votre liste Pronote</label>
+ <p class="help" style="margin-top:0">Les noms prévus par le coordonnateur peuvent différer de ceux de Pronote : chaque classe cochée doit être associée à une classe ou un groupe de votre liste. ≈ = proposition automatique à vérifier ; ⚠ = à choisir. Vos associations sont retenues pour les imports suivants.</p>
+ ${mine.length?'':'<p class="wa">⚠ Aucune liste d\'élèves sur cet appareil : chargez d\'abord votre liste Pronote (MesAppsEPS Prof), sinon les classes seront créées sans élèves.</p>'}
+ <div class="refs" id="pcl" style="max-height:340px"></div><p class="help" id="pfree"></p>
  <label class="chk"><input type="checkbox" name="cal" checked> Reprendre le calendrier de l'équipe (année, vacances, fériés, semaines A/B, interruptions, trimestres/semestres)</label>
  <label class="chk"><input type="checkbox" name="gen" checked> Générer les séances des cycles importés (les séances d'évaluation sont nommées : fin de cycle, CCF…)</label>
  <p class="help">Les créneaux et cycles importés remplacent ceux d'un import précédent ; vos cycles créés à la main et toutes vos saisies sont conservés. Un cycle retiré par le coordonnateur n'est supprimé que s'il ne contient aucune saisie.</p>
  <div class="bar"><button class="btn">📥 Importer</button><span class="sp"></span><button type="button" class="btn r" data-m="close">Annuler</button></div><p class="msg" id="pm"></p></form>`,m=>{
-  const f=m.querySelector('#f'),draw=()=>{const me=f.me.value;m.querySelector('#pcl').innerHTML=cls.map(cl=>{const k=P.classes[cl],ok=mine.includes(cl),g=ok?cl:guess(cl);
-   return `<div class="chk" style="flex-wrap:wrap"><input type="checkbox" name="cl" value="${esc(cl)}" ${!me||teach(me,cl)?'checked':''} aria-label="${esc(cl)}"> <b>${esc(cl)}</b>
-   ${ok?'':`<span class="help">→</span><select data-map="${esc(cl)}" style="padding:4px 6px;font-size:14px" aria-label="Classe réelle"><option value="">garder « ${esc(cl)} »</option>${mine.map(c=>`<option ${c===g?'selected':''}>${esc(c)}</option>`).join('')}</select>`}
-   <span class="help" style="flex-basis:100%;margin:0 0 0 28px">${k.type==='groupe'?'👥 groupe · ':''}${esc([...new Set([pnm(k.prof),...(coOk(k)?[pnm(k.prof2),pnm(k.prof3)]:[])])].filter(Boolean).join(' + ')||'—')} · ${(k.cren||[]).length} créneau(x) · ${(k.cycles||[]).length} cycle(s)${ok||mine.length?'':' · ⚠ aucune liste d\'élèves sur cet appareil'}</span></div>`}).join('')||'<p class="help">Aucune classe programmée dans ce fichier.</p>'};
+  const f=m.querySelector('#f');
+  const cur=()=>{const R={};f.querySelectorAll('[data-map]').forEach(s=>R[s.dataset.map]=s.value);return R};
+  const stOf=(cl,v)=>v==='__keep'?'keep':!v?'none':v===cl?'same':(PROP[cl].c===v?PROP[cl].st:'memo');
+  const free=()=>{const R=cur(),used=new Set([...f.querySelectorAll('[name=cl]:checked')].map(x=>R[x.value]).filter(Boolean)),L=mine.filter(c=>!used.has(c));
+   m.querySelector('#pfree').innerHTML=mine.length?(L.length?`Classes et groupes de votre liste sans programmation importée : <b>${L.map(esc).join(', ')}</b>`:'✓ Toutes les classes et tous les groupes de votre liste sont associés.'):''};
+  const badge=(cl)=>{const s=f.querySelector(`[data-map="${CSS.escape(cl)}"]`),b=f.querySelector(`[data-st="${CSS.escape(cl)}"]`),cb=f.querySelector(`[name=cl][value="${CSS.escape(cl)}"]`);if(!s||!b)return;
+   const st=stOf(cl,s.value),[t,c]=ST[st];b.textContent=cb&&!cb.checked?'non importée':t;b.className='help '+(cb&&!cb.checked?'':c)};
+  const draw=()=>{const me=f.me.value;m.querySelector('#pcl').innerHTML=cls.map(cl=>{const k=P.classes[cl],v=PROP[cl].c;
+   return `<div class="chk" style="flex-wrap:wrap;gap:6px;border-bottom:1px solid rgba(255,255,255,.07);padding:4px 0"><input type="checkbox" name="cl" value="${esc(cl)}" ${!me||teach(me,cl)?'checked':''} aria-label="${esc(cl)}"> <b style="min-width:120px">${esc(cl)}</b><span class="help">→</span>
+   <select data-map="${esc(cl)}" style="padding:4px 6px;font-size:14px;max-width:260px" aria-label="Classe ou groupe de ma liste pour ${esc(cl)}"><option value="">— choisir dans ma liste —</option>${optsMine(v)}<option value="__keep">garder « ${esc(cl)} » (sans élèves)</option></select>
+   <span data-st="${esc(cl)}" class="help"></span>
+   <span class="help" style="flex-basis:100%;margin:0 0 0 28px">${k.type==='groupe'?'👥 groupe · ':''}${esc(k.niveau||'')}${k.niveau?' · ':''}${esc([...new Set([pnm(k.prof),...(coOk(k)?[pnm(k.prof2),pnm(k.prof3)]:[])])].filter(Boolean).join(' + ')||'—')} · ${(k.cren||[]).length} créneau(x) · ${(k.cycles||[]).length} cycle(s)</span></div>`}).join('')||'<p class="help">Aucune classe programmée dans ce fichier.</p>';
+   if(!mine.length)f.querySelectorAll('[data-map]').forEach(s=>s.value='__keep');cls.forEach(badge);free()};
   const me0=P.pour||S.progMoi||'';if(pr.some(p=>p.id===me0))f.me.value=me0;f.me.onchange=draw;draw();
-  f.onsubmit=e=>{e.preventDefault();const L=[...f.querySelectorAll('[name=cl]:checked')].map(x=>{const s=f.querySelector(`[data-map="${CSS.escape(x.value)}"]`);return[x.value,(s&&s.value)||x.value]});
-   if(!L.length){m.querySelector('#pm').textContent='⚠ Cochez au moins une classe';return}
-   const T=L.map(x=>x[1]);if(new Set(T).size<T.length){m.querySelector('#pm').textContent='⚠ Deux classes prévues pointent vers la même classe réelle';return}
+  m.querySelector('#pcl').addEventListener('change',e=>{const t=e.target;const cl=t.dataset.map||t.value;if(t.dataset.map&&t.value&&t.value!=='__keep'){const cb=f.querySelector(`[name=cl][value="${CSS.escape(cl)}"]`);if(cb)cb.checked=true}badge(cl);free()});
+  f.onsubmit=e=>{e.preventDefault();const R=cur(),pm=m.querySelector('#pm'),ch=[...f.querySelectorAll('[name=cl]:checked')].map(x=>x.value);
+   if(!ch.length){pm.textContent='⚠ Cochez au moins une classe';return}
+   const miss=ch.filter(c=>!R[c]);if(miss.length){pm.style.color='var(--ko)';pm.textContent=`⚠ Associez à une classe de votre liste (ou décochez) : ${miss.join(', ')}`;f.querySelector(`[data-map="${CSS.escape(miss[0])}"]`)?.focus();return}
+   const L=ch.map(c=>[c,R[c]==='__keep'?c:R[c]]),T=L.map(x=>x[1]);
+   const dup=T.filter((x,i)=>T.indexOf(x)!==i);if(dup.length){pm.style.color='var(--ko)';pm.textContent=`⚠ Plusieurs classes prévues sont associées à « ${dup[0]} »`;return}
    S.progMoi=f.me.value;S.progMap=S.progMap||{};L.forEach(([a,b])=>{if(a!==b)S.progMap[a]=b;else delete S.progMap[a]});
    const r=applyProg(P,f.me.value,L,f.cal.checked,f.gen.checked);
    OM=`✅ ${L.length} classe(s) importée(s) : ${r.nc} cycle(s) créé(s), ${r.nu} mis à jour${r.nd?', '+r.nd+' retiré(s)':''}${f.gen.checked?', '+r.ad+' séance(s) ajoutée(s), '+r.ne+' séance(s) d\'évaluation':''}`;

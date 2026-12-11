@@ -120,6 +120,10 @@ td.fut,.fut>small,.fut .fold{opacity:.45}.sh.fut>b{color:rgba(156,242,201,.5)}
 .gc.tq i.ep{background:rgba(46,204,113,.18);border-color:rgba(46,204,113,.55)}.gc.tq i.en{background:rgba(255,120,80,.16);border-color:rgba(255,120,80,.5)}
 .tqbig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}.tqbig span{display:grid;justify-items:center;padding:10px 4px;border-radius:12px;background:rgba(61,139,255,.16);border:1px solid rgba(61,139,255,.45);font-size:1.6rem;font-weight:900}
 .tqbig span small{font-size:.66rem;font-weight:700;opacity:.75;text-transform:uppercase;letter-spacing:.06em}.abl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0}.abk{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;border:1px solid rgba(46,204,113,.45);background:rgba(15,123,108,.18);color:inherit;text-decoration:none}.abk:hover{background:rgba(15,123,108,.35)}.abk small{opacity:.75;font-size:.72rem}button.abk{text-align:left;font:inherit;cursor:pointer}
+#pal{position:fixed;z-index:60;display:flex;flex-wrap:wrap;gap:6px;max-width:260px;padding:8px;border-radius:14px;background:#13233a;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#pal button{width:38px;height:38px;border-radius:10px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);font-size:1.3rem;cursor:pointer;color:#fff}#pal button.on{outline:3px solid #6fd3ff;outline-offset:1px}#pal .pc{border-color:transparent}#pal .px{font-size:1rem;background:transparent}
+.ck.cc{border-width:2px}.ck.c0{opacity:.45;font-size:.9rem}.ck.ci{font-size:1.25rem}.vmx{display:flex;align-items:center;gap:4px}.vmx .in{width:64px;min-width:0}.vmx small{font-size:.72rem;font-weight:800;color:var(--ok);white-space:nowrap}
+.cpk{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}.cpi{display:flex!important;align-items:center;gap:6px;font-weight:600;margin:0!important}.cpi input{width:18px!important;height:18px;min-height:0!important;flex:0 0 auto;margin:0!important;padding:0!important}.cpi span{flex:0 0 22px;width:22px;height:22px;border-radius:6px;border:1px solid #9aa;display:inline-block}
 .tqbig.ab{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.tqbig.ab span{font-size:1.15rem;text-align:center}.tqbig span.ok,.gc.tq i.ok{background:rgba(46,204,113,.18);border-color:rgba(46,204,113,.55)}.tqbig span.ko,.gc.tq i.ko{background:rgba(255,120,80,.16);border-color:rgba(255,120,80,.5)}
 .tqbig .rk{background:rgba(255,204,26,.16);border-color:rgba(255,204,26,.55);color:#ffcc1a}
 #mo:has(.gt){width:min(980px,100%)}
@@ -198,7 +202,7 @@ header .ttl p{margin:4px 0 0;font-size:.7rem;font-weight:600;letter-spacing:.1em
  <span class="msg" id="st"></span>
  <span class="hbs">
  <a class="btn r hb" id="bRet" href="https://vinztoc.github.io/MesAppsEPS_Prof/" title="Retour vers MesAppsEPS Prof"><span class="hide-s">Retour vers MesAppsEPS</span><span class="show-s">Retour</span></a>
- <span data-eps-sauvegarde style="display:inline-flex;align-items:center"></span><button class="btn r hb" id="bEl" data-eps-import title="Récupérer la liste des élèves depuis MesAppsEPS Prof"><span class="hide-s">Récupérer les élèves depuis MesApps EPS</span><span class="show-s">Élèves</span></button>
+ <span data-eps-sauvegarde style="display:inline-flex;align-items:center"></span><button class="btn r hb" id="bEl" data-eps-import title="Récupérer la liste des élèves depuis MesAppsEPS Prof"><span class="hide-s">Récupérer les élèves depuis MesApps EPS</span><span class="show-s">Élèves</span></button><button class="btn r hb" id="bQRe" data-eps-qr title="Scanner le QR code d’un élève (ses données sont rangées dans MesAppsEPS)">📷 <span class="hide-s">QR élève</span></button>
  <button class="btn o hb" id="bBak" title="Sauvegarder le carnet : fichier .json sur cet appareil + envoi des données vers MesAppsEPS"><span class="hide-s">Sauvegarder le carnet</span><span class="show-s">Sauvegarder</span></button>
  </span>
 </header>
@@ -238,6 +242,10 @@ const TYPES={
  dispense:{l:'Dispense',n:'Disp.',i:'🩺',cat:'Dispense',k:'cycle',st:['','DT','DP','IN'],lab:{DT:'Dispense totale',DP:'Dispense partielle',IN:'Inaptitude'}},
  comportement:{l:'Comportement',n:'Comport.',i:'⚖️',cat:'Comportement',k:'cycle',st:['','+','−','!'],lab:{'+':'Valorisation','−':'Remarque','!':'Incident'}},
  equipe:{l:'Équipe',i:'🎽',cat:'Organisation',k:'select'},
+ couleur:{l:'Couleur',n:'Couleur',i:'🎨',cat:'Organisation',k:'color'},
+ niveau:{l:'Niveau',i:'📶',cat:'Organisation',k:'select'},
+ icone:{l:'Icônes',i:'😀',cat:'Observation',k:'icon'},
+ vma:{l:'VMA (km/h)',n:'VMA',i:'🫀',cat:'Performance',k:'vma'},
  temps:{l:'Temps',i:'⏱️',cat:'Performance',k:'temps'},
  distance:{l:'Distance',i:'📏',cat:'Performance',k:'num',u:'m'},
  nombre:{l:'Nombre / note',i:'🔢',cat:'Performance',k:'num',u:''},
@@ -248,9 +256,23 @@ const TYPES={
   appb:{l:'Données des apps',n:'Bilan',i:'📲',cat:'Observation',k:'appb'},
   tournoi:{l:'Tournoi CreaTournoi',n:'Tournoi',i:'🏆',cat:'Observation',k:'tour'},
  conv:{l:'Barème MultiConvert',n:'Barème',i:'🔁',cat:'Performance',k:'conv'}};
+/* Couleurs fixes (10) de la colonne « Couleur » ; valeur enregistrée = nom de la couleur */
+const COULS=[['bleu','#1e6fd9','🔵'],['vert','#22a447','🟢'],['jaune','#f4d21f','🟡'],['rouge','#e03131','🔴'],['violet','#8e44ad','🟣'],['blanc','#ffffff','⚪'],['noir','#151515','⚫'],['orange','#f57c00','🟠'],['rose','#ff6fb5','🩷'],['marron','#8d5524','🟤']];
+const coulOf=n=>COULS.find(x=>x[0]===n);
+const coulList=col=>{const l=(col.o.cols||[]).filter(coulOf);return l.length?l:COULS.map(x=>x[0])};
+const ICO_DEF='👍 👌 👎 ⭐ 💪 ⚠️ 😀 😐 😟 🔥';
+const icoList=col=>[...String(col.o.icones||ICO_DEF).split(/[\s,;]+/)].filter(Boolean).slice(0,24);
+/* VMA calculée automatiquement en km/h, à partir de la mesure saisie dans la colonne ou d'une autre colonne du cycle */
+const VMAT={direct:['VMA saisie directement (km/h)','km/h'],demi:['Demi-Cooper : distance (m) en 6 min → VMA = d ÷ 100','m'],cooper:['Cooper : distance (m) en 12 min → VMA = d ÷ 200','m'],
+ leger:['Luc Léger (navette 20 m) : palier atteint','palier'],vameval:['VAMEVAL : palier atteint','palier'],dist:['Distance (m) parcourue en une durée donnée','m'],temps:['Temps réalisé sur une distance donnée','m:ss']};
+function vmaOf(c,col,eid,d=0){const o=col.o;let x;
+ if(o.src){const r=allCols(c).find(z=>z.col.code===o.src);if(!r||r.col.id===col.id)return null;x=numv(c,r.col,eid,d+1)}else{const v=raw(c,col,eid);x=typeof v==='number'?v:null}
+ if(x==null)return null;const tt=o.test||'demi';
+ const v=tt==='direct'?x:tt==='demi'?x/100:tt==='cooper'?x/200:(tt==='leger'||tt==='vameval')?gN(o.v0??8.5)+gN(o.inc??0.5)*(x-1):tt==='dist'?(gN(o.dur)>0?x/gN(o.dur)*0.06:null):tt==='temps'?(x>0&&gN(o.dist)>0?gN(o.dist)/x*3.6:null):null;
+ return v!=null&&isFinite(v)&&v>0?v:null}
 const CATS=['Assiduité','Tenue','Infirmerie','Dispense','Comportement','Organisation','Performance','Évaluation','Observation'];
 const OPS={somme:'Somme',moyenne:'Moyenne',min:'Minimum',max:'Maximum',diff:'Progression (2ᵉ − 1ʳᵉ)',vitesse:'Vitesse (distance m ÷ temps) en km/h ou m/s',vfixe:'Vitesse sur une distance fixe (colonne temps + distance saisie) en km/h ou m/s',libre:'Formule libre'};
-const NUMK=['temps','num','calc','grid','conv'],MARK=['appel','tenue','dispense','infirmerie','comportement'];
+const NUMK=['temps','num','calc','grid','conv','vma'],MARK=['appel','tenue','dispense','infirmerie','comportement'];
 /* Champs d'apprentissage (programmes d'EPS ; CA5 au lycée) */
 const CAS={CA1:'Réaliser une performance motrice maximale mesurable à une échéance donnée',CA2:'Adapter ses déplacements à des environnements variés',CA3:'Réaliser une prestation corporelle destinée à être vue et appréciée',CA4:'Conduire et maîtriser un affrontement collectif ou interindividuel',CA5:'Réaliser et orienter son activité physique pour développer ses ressources et s\'entretenir',MCA:'Multi-champs d\'apprentissage (cycle associant plusieurs CA)'};
 /* Liste des APSA reprise de Gestion AS Pronote (app.js, ACTS), avec le CA proposé par défaut (modifiable pour chaque cycle) */
@@ -435,7 +457,7 @@ function gTxt(col,v){if(!gHas(v))return'';const g=col.o.g,sc=gScore(g,v);
 function fmt(col,v){if(v==null||v==='')return'';if(col.type==='conv')return col.o.m?MC.fmt(col.o.m,v):'';if(col.type==='grille')return(Math.round(v*100)/100).toLocaleString('fr-FR')+'/'+gN(col.o.g?.sur||20);if(col.type==='temps')return fmtTC(col,v);if(col.type==='calcul'&&col.o.unite==='temps')return fmtT(v);
  const d=col.type==='calcul'?(col.o.dec??2):(col.o.dec??2),n=Math.round(v*10**d)/10**d;
  const u=col.type==='calcul'?col.o.unite:col.o.unite;return n.toLocaleString('fr-FR')+(u&&u!=='temps'?' '+u:'')+(col.o.max?' /'+col.o.max:'')}
-function numv(c,col,eid,d=0){if(col.type==='appb'){const v=raw(c,col,eid);return v&&typeof v.n==='number'?v.n:null}if(col.type==='calcul')return calc(c,col,eid,d);if(col.type==='conv')return convVal(c,col,eid,d);if(col.type==='grille'){const v=raw(c,col,eid);return v&&(v.c||[]).some(x=>x!=null)?gScore(col.o.g,v).note:null}const v=raw(c,col,eid);return typeof v==='number'?v:null}
+function numv(c,col,eid,d=0){if(col.type==='vma')return vmaOf(c,col,eid,d);if(col.type==='appb'){const v=raw(c,col,eid);return v&&typeof v.n==='number'?v.n:null}if(col.type==='calcul')return calc(c,col,eid,d);if(col.type==='conv')return convVal(c,col,eid,d);if(col.type==='grille'){const v=raw(c,col,eid);return v&&(v.c||[]).some(x=>x!=null)?gScore(col.o.g,v).note:null}const v=raw(c,col,eid);return typeof v==='number'?v:null}
 function calc(c,col,eid,d=0){if(d>8)return null;const o=col.o,cols=allCols(c);
  const get=code=>{const r=cols.find(x=>x.col.code===code);return !r||r.col.id===col.id?null:numv(c,r.col,eid,d+1)};
  let v=null;
@@ -528,7 +550,7 @@ function renderCycle(){const c=cy(),L=pupils(),v=$('#view');
  fitGrid()}
 
 function txtShort(c,s,col,eid){const t=T(col),v=raw(c,col,eid);if(col.type==='dispense'){return v||dispAuto(eid,s.date)}
- if(t.k==='cycle')return v||'';if(t.k==='toggle')return v?t.i:'';if(t.k==='text')return v?'📝':'';if(t.k==='tour')return v?`${v.j}J ${v.g}G ${v.a}A · ${v.r||'–'}`:'';if(t.k==='appb')return v?(v.it||[]).slice(0,col.o.show||3).map(x=>x[1]).join(' · ')+(typeof v.n==='number'?' · '+lf(v.n,1):''):'';if(t.k==='lanc')return v?`M3 ${lf(v.m)}${v.p?' P'+lf(v.p)+' É'+lsg(v.e):''} · ${lf(v.n,1)}`:'';if(t.k==='grid'){const x=numv(c,col,eid);return x==null?(gHas(v)?'🧩':''):fmt(col,x)}return txt(c,s,col,eid)}
+ if(t.k==='cycle')return v||'';if(t.k==='toggle')return v?t.i:'';if(t.k==='color')return v?(coulOf(v)||[,,v])[2]:'';if(t.k==='icon')return v||'';if(t.k==='text')return v?'📝':'';if(t.k==='tour')return v?`${v.j}J ${v.g}G ${v.a}A · ${v.r||'–'}`:'';if(t.k==='appb')return v?(v.it||[]).slice(0,col.o.show||3).map(x=>x[1]).join(' · ')+(typeof v.n==='number'?' · '+lf(v.n,1):''):'';if(t.k==='lanc')return v?`M3 ${lf(v.m)}${v.p?' P'+lf(v.p)+' É'+lsg(v.e):''} · ${lf(v.n,1)}`:'';if(t.k==='grid'){const x=numv(c,col,eid);return x==null?(gHas(v)?'🧩':''):fmt(col,x)}return txt(c,s,col,eid)}
 
 function cell(c,s,col,e,j){const t=T(col),v=raw(c,col,e.id),b=(j?'':'sg')+(MARK.includes(col.type)?' mk':''),da=`data-c="${col.id}" data-e="${esc(e.id)}"`;
  if(t.k==='cycle'){let x=v||'',auto='';if(col.type==='dispense'&&!v){x=dispAuto(e.id,s.date);if(x)auto=' auto'}
@@ -536,6 +558,11 @@ function cell(c,s,col,e,j){const t=T(col),v=raw(c,col,e.id),b=(j?'':'sg')+(MARK.
  if(t.k==='toggle')return `<td class="${b}"><button class="ck ${v?'vX':''}" data-a="tog" ${da} title="${esc(t.l)}">${v?t.on:''}</button></td>`;
  if(t.k==='select'){const o=(col.o.liste||'').split(',').map(x=>x.trim()).filter(Boolean);
   return `<td class="${b}"><select class="in" data-a="sel" ${da}><option value=""></option>${o.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select></td>`}
+ if(t.k==='color'){const k=coulOf(v);return `<td class="${b}"><button class="ck cc${k?'':' c0'}" data-a="pal" ${da} title="${esc(v||'Choisir une couleur')}" style="${k?'background:'+k[1]+';border-color:'+(v==='blanc'?'#9aa':k[1]):''}">${k?'':'＋'}</button></td>`}
+ if(t.k==='icon')return `<td class="${b}"><button class="ck ci${v?'':' c0'}" data-a="pal" ${da} title="Choisir une icône">${v?esc(v):'＋'}</button></td>`;
+ if(t.k==='vma'){const x=vmaOf(c,col,e.id),u=VMAT[col.o.test||'demi'];if(col.o.src)return `<td class="${b} calc" data-calc="${col.id}" data-e="${esc(e.id)}">${esc(fmt(col,x))}</td>`;
+  if(col.o.test==='direct')return `<td class="${b}"><input class="in" inputmode="decimal" data-a="in" ${da} value="${esc(v==null?'':String(v).replace('.',','))}" placeholder="km/h"></td>`;
+  return `<td class="${b}"><div class="vmx"><input class="in" inputmode="decimal" data-a="in" ${da} value="${esc(v==null?'':col.o.test==='temps'?fmtT(v):String(v).replace('.',','))}" placeholder="${esc(u[1])}" title="${esc(u[0])}"><small>${x!=null?esc(fmt(col,x)):''}</small></div></td>`}
  if(t.k==='appb'){if(!v)return `<td class="${b}"><button class="gc tq" data-a="appb" ${da} title="Pas de résultat"><span class="tq0">—</span></button></td>`;return `<td class="${b}"><button class="gc tq" data-a="appb" ${da} title="${esc(abTxt(col,v))}">${(v.it||[]).slice(0,col.o.show||3).map(x=>`<i class="${x[2]==='ok'?'ok':x[2]==='ko'?'ko':''}"><small>${esc(x[0])}</small>${esc(x[1])}</i>`).join('')}${typeof v.n==='number'?`<b>${lf(v.n,1)}</b>`:''}</button></td>`}
  if(t.k==='lanc'){if(!v)return `<td class="${b}"><button class="gc tq" data-a="lanc" ${da} title="Pas de résultat"><span class="tq0">—</span></button></td>`;return `<td class="${b}"><button class="gc tq" data-a="lanc" ${da} title="${esc(lancTxt(v))}"><i><small>M3</small>${lf(v.m)}</i>${v.p?`<i><small>Prév</small>${lf(v.p)}</i><i class="${v.e>=0?'ep':'en'}"><small>Écart</small>${lsg(v.e)}</i>`:''}<b>${lf(v.n,1)}</b></button></td>`}
  if(t.k==='tour'){if(!v)return `<td class="${b}"><button class="gc tq" data-a="tour" ${da} title="Pas de résultat"><span class="tq0">—</span></button></td>`;return `<td class="${b}"><button class="gc tq" data-a="tour" ${da} title="${esc(tourTxt(v))}"><i><small>J</small>${v.j|0}</i><i><small>G</small>${v.g|0}</i><i><small>Arb</small>${v.a|0}</i><b>${esc(v.r||'–')}</b></button></td>`}
@@ -550,12 +577,13 @@ function cell(c,s,col,e,j){const t=T(col),v=raw(c,col,e.id),b=(j?'':'sg')+(MARK.
 function foot(c,L){return `<td class="st0">Classe</td><td class="st1"></td>`+c.seances.map(s=>folded(s)||!s.cols.length?'<td class="sg"></td>':s.cols.map((col,j)=>{const t=T(col);let x='';
   if(t.k==='cycle'){const n={};L.forEach(e=>{const v=raw(c,col,e.id)||(col.type==='dispense'?dispAuto(e.id,s.date):'');if(v)n[v]=(n[v]||0)+1});x=t.st.filter(k=>n[k]).map(k=>k+n[k]).join(' ')}
   else if(t.k==='toggle')x=L.filter(e=>raw(c,col,e.id)).length||'';
+  else if(t.k==='color'||t.k==='icon'){const n={};L.forEach(e=>{const v=raw(c,col,e.id);if(v)n[v]=(n[v]||0)+1});x=Object.entries(n).map(([k,v])=>(t.k==='color'?(coulOf(k)||[,,k])[2]:k)+v).join(' ')}
   else if(t.k==='select'){const n={};L.forEach(e=>{const v=raw(c,col,e.id);if(v)n[v]=(n[v]||0)+1});x=Object.entries(n).map(([k,v])=>k+':'+v).join(' ')}
   else if(t.k==='text')x=L.filter(e=>raw(c,col,e.id)).length?L.filter(e=>raw(c,col,e.id)).length+' obs.':'';
   else{const ns=L.map(e=>numv(c,col,e.id)).filter(v=>v!=null);if(ns.length){const m=ns.reduce((a,b)=>a+b,0)/ns.length,bs=bestDir(col)==='min'?Math.min(...ns):Math.max(...ns);x=`moy ${fmt(col,m)}<br>meill. ${fmt(col,bs)}`}}
   return `<td class="${j?'':'sg'}${MARK.includes(col.type)?' mk':''}">${typeof x==='string'&&x.includes('<br>')?x:esc(x)}</td>`}).join('')).join('')}
 
-function refreshLive(){const c=cy(),L=pupils();document.querySelectorAll('[data-calc]').forEach(td=>{const col=allCols(c).find(x=>x.col.id===td.dataset.calc)?.col;if(col)td.textContent=col.type==='conv'?convShow(c,col,td.dataset.e):fmt(col,calc(c,col,td.dataset.e))});
+function refreshLive(){const c=cy(),L=pupils();document.querySelectorAll('[data-calc]').forEach(td=>{const col=allCols(c).find(x=>x.col.id===td.dataset.calc)?.col;if(col)td.textContent=col.type==='conv'?convShow(c,col,td.dataset.e):col.type==='vma'?fmt(col,vmaOf(c,col,td.dataset.e)):fmt(col,calc(c,col,td.dataset.e))});
  const f=$('#tf');if(f)f.innerHTML=foot(c,L)}
 
 /* ───── Bilan de la classe ───── */
@@ -779,12 +807,21 @@ function mcsModal(col,eid){const c=cy(),m=col.o.m,L=pupils(),i=L.findIndex(x=>x.
   mo.querySelector('#gp').onclick=()=>mcsModal(col,L[i-1].id);mo.querySelector('#gs').onclick=()=>mcsModal(col,L[i+1].id)});
  document.activeElement&&document.activeElement.blur();const tr=$('#mo .mcs-track');tr&&tr.focus({preventScroll:true})}
 
-function newCol(c,type,nom){const t=TYPES[type];return{id:uid(),code:'c'+(++c.seq),type,nom:nom||t.n||t.l,cat:t.cat,o:type==='distance'?{unite:'m'}:type==='equipe'?{liste:'A,B,C,D'}:type==='calcul'?{op:'somme',refs:[],dec:2,unite:''}:type==='conv'?{m:null,src:'',moy:false,coef:1}:{}}}
+function newCol(c,type,nom){const t=TYPES[type];return{id:uid(),code:'c'+(++c.seq),type,nom:nom||t.n||t.l,cat:t.cat,o:type==='distance'?{unite:'m'}:type==='equipe'?{liste:'A,B,C,D'}:type==='niveau'?{liste:'1,2,3,4'}:type==='couleur'?{cols:['bleu','vert','jaune','rouge']}:type==='icone'?{icones:ICO_DEF}:type==='vma'?{test:'demi',src:'',v0:8.5,inc:0.5,dur:6,dist:1000,dec:1,unite:'km/h'}:type==='calcul'?{op:'somme',refs:[],dec:2,unite:''}:type==='conv'?{m:null,src:'',moy:false,coef:1}:{}}}
 
-function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
+let VM_SEL=null;
+function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;VM_SEL=null;
  const others=()=>allCols(c).filter(x=>NUMK.includes(T(x.col).k)&&(!col||x.col.id!==col.id));
  const opts=o=>{const t=TYPES[type];
   if(type==='equipe')return `<label>Équipes proposées (séparées par des virgules)<input name="liste" value="${esc(o.liste||'A,B,C,D')}"></label>`;
+  if(type==='niveau')return `<label>Niveaux proposés (séparés par des virgules)<input name="liste" id="nivL" value="${esc(o.liste||'1,2,3,4')}"></label><div class="bar" style="margin-top:4px">${['1,2,3,4','Débutant,Débrouillé,Confirmé,Expert','Non atteint,Partiellement atteint,Atteint,Dépassé','A,B,C,D'].map(x=>`<button type="button" class="btn r s" data-niv="${esc(x)}">${esc(x.split(',').join(' · '))}</button>`).join('')}</div>`;
+  if(type==='couleur'){const on=coulList({o});return `<p class="help">Équipes de couleur, chasubles… (peut remplacer la colonne Équipe). Couleurs proposées dans la colonne : touchez une case de la colonne pour choisir la couleur de l'élève.</p><div class="cpk">${COULS.map(([n,h])=>`<label class="cpi"><input type="checkbox" name="coul" value="${n}" ${on.includes(n)?'checked':''}><span style="background:${h}"></span>${n}</label>`).join('')}</div>`}
+  if(type==='icone')return `<label>Icônes proposées (séparées par des espaces)<input name="icones" value="${esc(o.icones||ICO_DEF)}"></label><p class="help">Collez ou tapez vos émojis (clavier émoji : Windows + . · Mac : Ctrl + Cmd + Espace). Touchez une case de la colonne pour choisir l'icône de l'élève.</p>`;
+  if(type==='vma'){const src=allCols(c).filter(x=>['distance','temps','nombre'].includes(x.col.type)&&(!col||x.col.id!==col.id));const tt=VM_SEL||o.test||'demi';
+   return `<label>Test / calcul<select name="test" id="vmT">${Object.entries(VMAT).map(([k,v])=>`<option value="${k}" ${k===tt?'selected':''}>${esc(v[0])}</option>`).join('')}</select></label>
+   <label>Mesure utilisée<select name="src"><option value="">Saisie dans cette colonne (${esc(VMAT[tt][1])})</option>${src.map(x=>`<option value="${x.col.code}" ${o.src===x.col.code?'selected':''}>${esc(x.col.code+' · '+x.col.nom)} (${esc(frD(x.s.date))})</option>`).join('')}</select></label>
+   <div class="bar" id="vmP" style="align-items:flex-end">${tt==='leger'||tt==='vameval'?`<label>Vitesse au palier 1 (km/h)<input name="v0" inputmode="decimal" value="${esc(String(o.v0??8.5).replace('.',','))}"></label><label>Gain par palier (km/h)<input name="inc" inputmode="decimal" value="${esc(String(o.inc??0.5).replace('.',','))}"></label>`:tt==='dist'?`<label>Durée de la course (min)<input name="dur" inputmode="decimal" value="${esc(String(o.dur??6).replace('.',','))}"></label>`:tt==='temps'?`<label>Distance courue (m)<input name="dist" inputmode="decimal" value="${esc(o.dist??1000)}"></label>`:''}<label>Décimales<input name="dec" type="number" min="0" max="2" value="${o.dec??1}"></label></div>
+   <p class="help">La VMA s'affiche automatiquement en km/h${tt==='leger'||tt==='vameval'?' : VMA = vitesse du palier 1 + gain × (palier − 1) ; un demi-palier se saisit 7,5':''}. Si une mesure d'une autre colonne est choisie, la VMA se calcule seule à partir d'elle.</p>`}
   if(type==='distance'||type==='nombre')return `<label>Unité<input name="unite" value="${esc(o.unite??t.u)}" placeholder="m, pts, rép…"></label>${type==='nombre'?`<label>Sur (facultatif, ex : 20 pour une note)<input name="max" inputmode="decimal" value="${esc(o.max||'')}"></label><label>Coefficient dans la moyenne (si « Sur » est renseigné)<input name="coef" inputmode="decimal" value="${esc(o.coef??1)}"></label>`:''}<label>Meilleure valeur<select name="best"><option value="max">la plus grande</option><option value="min" ${o.best==='min'?'selected':''}>la plus petite</option></select></label>`;
   if(type==='temps')return `<label>Format de saisie<select name="fmt"><option value="">Durée : minutes et secondes (6:05)</option><option value="cc" ${o.fmt==='cc'?'selected':''}>Vitesse : secondes et centièmes (5,66)</option></select></label>
    <p class="help">Durée : 6:05 (6 min 05 s) · 1:23,4 · 83,4 (secondes) · 5,66 ou 5"66 pour des centièmes ; après « : », les secondes vont de 00 à 59.<br>Vitesse : 5,66 · 5:66 · 5'66 · 5"66 · 566 = 5 s 66 centièmes ; 1:05,34 = 1 min 05 s 34 ; affichage toujours au centième. Le plus petit temps est retenu comme meilleur.</p><label>Meilleure valeur<select name="best"><option value="min">le plus petit temps</option><option value="max" ${o.best==='max'?'selected':''}>le plus grand temps (gainage…)</option></select></label>`;
@@ -834,7 +871,9 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
   <div class="bar"><button class="btn">${col?'Enregistrer':'Ajouter'}</button><button type="button" class="btn r" data-m="close">Annuler</button><span class="sp"></span>
   ${col&&col.type==='grille'&&type==='grille'&&gOk(col.o.g)?'<button type="button" class="btn b s" id="bar" title="Modifier le barème de cette grille (notes recalculées ici et dans CompEval)">⚖️ Barème</button>':''}
   ${col?'<button type="button" class="btn r s" id="mvl">◀</button><button type="button" class="btn r s" id="mvr">▶</button><button type="button" class="btn k" id="del">Supprimer</button>':''}</div></form>`}`,m=>{
-  m.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;CE_SEL=null;draw()});
+  m.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{type=b.dataset.ty;CE_SEL=null;VM_SEL=null;draw()});
+  const vt=m.querySelector('#vmT');if(vt)vt.onchange=()=>{VM_SEL=vt.value;draw()};
+  m.querySelectorAll('[data-niv]').forEach(b=>b.onclick=()=>{m.querySelector('#nivL').value=b.dataset.niv});
   if(!col&&type==='appb')return;
   if(type==='grille'){const fm=m.querySelector('#f'),prev=()=>{const g=colGL[+fm.gsel.value];m.querySelector('#gprev').textContent=g?`${g.items.length} compétence(s) · ${g.niveaux.length} niveau(x) : ${g.niveaux.map(n=>n.nom).join(', ')} · note sur ${gN(g.sur)||'total des points'}`:''};
    if(fm.gsel){fm.gsel.onchange=()=>{const g=colGL[+fm.gsel.value];CE_SEL=g&&g.id;if(g&&!col)fm.nom.value=g.nom;prev()};if(!col&&colGL[+fm.gsel.value])fm.nom.value=colGL[+fm.gsel.value].nom;prev()}
@@ -868,7 +907,9 @@ function colModal(s,col){const c=cy();let type=col?.type||'texte';MC_SEL=null;
     if(!f.src.value||(f.src.value==='__direct'&&g.kind!=='bareme')){m.querySelector('#msrc').innerHTML='<b style="color:var(--ko)">'+(f.src.value==='__direct'?'La saisie directe est réservée aux barèmes : choisissez une colonne source.':'Ajoutez d\'abord une colonne temps, distance ou nombre dans ce cycle.')+'</b>';return}mm=g._k==='__cur'?null:MC.clean(g)}
     const t=col||newCol(c,type);t.nom=f.nom.value.trim();if(tr)ctFill(c,t,tr,pupils());if(gg&&gg.id!=='__cur'){t.o.g=gClean(gg);t.o.gid=gg.id}CE_SEL=null;t.cat=f.cat.value;const o=t.o;
    if(type==='conv'){if(mm)o.m=mm;o.direct=f.src.value==='__direct';o.src=o.direct?'':f.src.value;o.moy=!!(f.moy&&f.moy.checked);o.adapt=[...m.querySelectorAll('[name=adapt]:checked')].map(x=>x.value);MC_SEL=null}
-   ['liste','unite','max','best','op','f','vu','dist','fmt'].forEach(k=>{if(f[k])o[k]=f[k].value.trim()});if(f.coef)o.coef=f.coef.value.trim()===''?1:gN(f.coef.value);if(f.dec)o.dec=+f.dec.value||0;
+   ['liste','unite','max','best','op','f','vu','dist','fmt','icones','test'].forEach(k=>{if(f[k])o[k]=f[k].value.trim()});
+   if(type==='couleur')o.cols=[...m.querySelectorAll('[name=coul]:checked')].map(x=>x.value);
+   if(type==='vma'){o.src=f.src?f.src.value:'';['v0','inc','dur','dist'].forEach(k=>{if(f[k])o[k]=gN(f[k].value)});o.unite='km/h'}if(f.coef)o.coef=f.coef.value.trim()===''?1:gN(f.coef.value);if(f.dec)o.dec=+f.dec.value||0;
    if(type==='appb')o.moy=!!(f.moy&&f.moy.checked);
    if(type==='calcul'){const sel=[...m.querySelectorAll('[name=ref]:checked')].map(x=>x.value);o.refs=[...order.filter(x=>sel.includes(x)),...sel.filter(x=>!order.includes(x))]}
    if(!col){s.cols.push(t);s.fold=false}save();close();render()};
@@ -1154,6 +1195,7 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
   if(a==='tour')return tourModal(col,b.dataset.e);
   if(a==='lanc')return lancModal(col,b.dataset.e);
   if(a==='appb')return abModal(col,b.dataset.e);
+ if(a==='pal')return palOpen(b,c,col);
  if(a==='addcol')return colModal(s);if(a==='col')return colModal(s,col);if(a==='smenu')return seanceModal(s);
  if(a==='fold'){s.fold=!folded(s);save();return render()}
  if(a==='allp'){pupils().forEach(p=>{if(!raw(c,col,p.id))setVal(p.id,col.id,'P')});return render()}
@@ -1163,10 +1205,18 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
 $('#view').addEventListener('change',e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=cy(),col=allCols(c).find(x=>x.col.id===b.dataset.c)?.col;if(!col)return;
  if(b.dataset.a==='sel')setVal(b.dataset.e,col.id,b.value);
  else{const t=T(col);if(t.k==='text')setVal(b.dataset.e,col.id,b.value.trim());
-  else{const v=b.value.trim()===''?null:col.type==='temps'?parseTC(col,b.value):parseNum(b.value);
-   if(b.value.trim()&&v==null){b.style.borderColor='var(--ko)';if(col.type==='temps'){$('#st').style.color='var(--ko)';$('#st').textContent=isCC(col)?`⚠ « ${b.value.trim()} » : temps non reconnu. Format vitesse : secondes et centièmes (5,66 · 5:66 · 5"66) ou 1:05,34 pour 1 min 05 s 34.`:`⚠ « ${b.value.trim()} » : temps non reconnu. Après « : », les secondes vont de 00 à 59 (6:05). Pour 5 s 66 centièmes, tapez 5,66 ou 5"66, ou réglez la colonne au format « Vitesse ».`}return}if(col.type==='temps')$('#st').textContent='';b.style.borderColor='';setVal(b.dataset.e,col.id,v);
+  else{const v=b.value.trim()===''?null:col.type==='temps'?parseTC(col,b.value):col.type==='vma'&&col.o.test==='temps'?parseT(b.value):parseNum(b.value);
+   if(b.value.trim()&&v==null){b.style.borderColor='var(--ko)';if(col.type==='temps'){$('#st').style.color='var(--ko)';$('#st').textContent=isCC(col)?`⚠ « ${b.value.trim()} » : temps non reconnu. Format vitesse : secondes et centièmes (5,66 · 5:66 · 5"66) ou 1:05,34 pour 1 min 05 s 34.`:`⚠ « ${b.value.trim()} » : temps non reconnu. Après « : », les secondes vont de 00 à 59 (6:05). Pour 5 s 66 centièmes, tapez 5,66 ou 5"66, ou réglez la colonne au format « Vitesse ».`}return}if(col.type==='temps')$('#st').textContent='';b.style.borderColor='';setVal(b.dataset.e,col.id,v);if(col.type==='vma'){const sm=b.parentElement.querySelector('small');if(sm)sm.textContent=fmt(col,vmaOf(c,col,b.dataset.e))}
    if(v!=null)b.value=col.type==='temps'?fmtTC(col,v):String(v).replace('.',',');mcSend(c,col,b.dataset.e,v)}}
  refreshLive()});
+/* Palette (couleur / icône) : petite fenêtre sous la case touchée ; ✕ efface */
+function palOpen(b,c,col){palClose();const eid=b.dataset.e,ic=col.type==='icone',L=ic?icoList(col):coulList(col),v=raw(c,col,eid);
+ const P=document.createElement('div');P.id='pal';P.innerHTML=L.map(x=>{const k=coulOf(x);return ic?`<button data-pv="${esc(x)}" class="${x===v?'on':''}" title="${esc(x)}">${esc(x)}</button>`:`<button data-pv="${x}" class="pc${x===v?' on':''}" title="${x}" style="background:${k[1]};${x==='blanc'?'border-color:#9aa':''}"></button>`}).join('')+`<button data-pv="" class="px" title="Effacer">✕</button>`;
+ document.body.appendChild(P);const r=b.getBoundingClientRect(),w=P.offsetWidth,h=P.offsetHeight;P.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';P.style.top=(r.bottom+6+h>innerHeight?r.top-h-6:r.bottom+6)+'px';
+ P.onclick=ev=>{const q=ev.target.closest('[data-pv]');if(!q)return;setVal(eid,col.id,q.dataset.pv);palClose();const sea=c.seances.find(x=>x.cols.includes(col)),td=b.closest('td');if(td)td.outerHTML=cell(c,sea,col,E.find(x=>x.id===eid),sea.cols.indexOf(col));refreshLive()};
+ setTimeout(()=>document.addEventListener('pointerdown',palOut,true),0)}
+function palOut(ev){if(!ev.target.closest('#pal'))palClose()}
+function palClose(){const p=$('#pal');if(p)p.remove();document.removeEventListener('pointerdown',palOut,true)}
 /* Bulle d'aide à la saisie : s'affiche sous la case active (temps, distance, nombre) — utile aussi sur tablette et téléphone */
 const TIP=document.createElement('div');TIP.id='tip';TIP.hidden=true;TIP.setAttribute('role','tooltip');document.body.appendChild(TIP);
 function tipFor(col){if(col.type==='temps')return isCC(col)

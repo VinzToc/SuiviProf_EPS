@@ -57,6 +57,9 @@ tfoot td{position:sticky;bottom:0;background:#08192a!important;color:var(--c3);f
 tfoot .st0,tfoot .st1{z-index:5}
 .sg{border-left:3px solid var(--c1)!important}
 .sh{min-width:120px;text-align:left;padding:4px 8px}
+/* le titre et les boutons d'une séance restent visibles à droite des colonnes Élève / Classe quand on fait défiler */
+.shi{position:sticky;left:calc(var(--w0) + var(--w1) + 6px);display:inline-block;max-width:calc(100vw - var(--w0) - var(--w1) - 40px)}
+.st0 .addel{float:right;min-height:30px;min-width:30px;padding:0 8px;font-size:1.05rem;font-weight:900;border-radius:9px;margin:-4px 0 0 4px}
 .sh b{display:block;font-size:.9rem;color:var(--c3)}
 .sh small{color:var(--mut);display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .sh .ac{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle;align-items:center}
@@ -534,8 +537,8 @@ function renderCycle(){const c=cy(),L=pupils(),v=$('#view');
   <button class="btn r s" data-g="disp">🩺 Dispenses (${C().disp.length})</button><button class="btn" data-g="seance">＋ Nouvelle séance</button></div>`;
  if(!nbS){v.innerHTML=h+`<div class="empty"><b>Ce cycle ne contient pas encore de séance</b>Créez une séance : l'application ouvre un groupe de colonnes daté (appel, tenue, dispense, infirmerie et comportement par défaut), auquel vous ajoutez les colonnes utiles. Avec des dates de cycle et des créneaux (📅 Organisation annuelle), toutes les séances sont générées automatiquement.<div class="bar" style="justify-content:center;margin-top:14px"><button class="btn r" data-g="ecycle">📅 Dates et créneaux du cycle</button><button class="btn" data-g="seance">＋ Nouvelle séance</button></div></div>`;return}
  const span=s=>folded(s)||!s.cols.length?1:s.cols.length;
- h+=`<div class="grid main"><table><thead><tr class="r1"><th class="st0" rowspan="2">Élève</th><th class="st1" rowspan="2">Classe</th>`
-  +c.seances.map((s,i)=>`<th class="sh sg${s.date>today()?' fut':''}${s.annulee?' ann':''}${s.date===today()?' today':''}${s.id===FOC?' cur':''}" data-sid="${s.id}" colspan="${span(s)}"><b>S${i+1} · ${esc(frD(s.date))}${s.heure?' · '+esc(s.heure.replace(':','h')):''}<span class="ac"><button class="btn s r ico" data-a="addcol" data-s="${s.id}" title="Ajouter une colonne" aria-label="Ajouter une colonne">＋</button>${folded(s)?'':`<button class="btn s r" data-a="fold" data-s="${s.id}" title="Replier la séance">▾ Replier</button>`}<button class="btn s r ico" data-a="smenu" data-s="${s.id}" title="Date, intitulé, annulation de la séance" aria-label="Options de la séance">⋯</button></span></b><small>${s.annulee?'Annulée '+esc(s.motif||''):esc(s.titre||'')}</small></th>`).join('')
+ h+=`<div class="grid main"><table><thead><tr class="r1"><th class="st0" rowspan="2">Élève<button class="btn s addel" data-a="addel" title="Ajouter un élève à cette classe (enregistré aussi dans MesAppsEPS)" aria-label="Ajouter un élève">＋</button></th><th class="st1" rowspan="2">Classe</th>`
+  +c.seances.map((s,i)=>`<th class="sh sg${s.date>today()?' fut':''}${s.annulee?' ann':''}${s.date===today()?' today':''}${s.id===FOC?' cur':''}" data-sid="${s.id}" colspan="${span(s)}"><div class="shi"><b>S${i+1} · ${esc(frD(s.date))}${s.heure?' · '+esc(s.heure.replace(':','h')):''}<span class="ac"><button class="btn s r ico" data-a="addcol" data-s="${s.id}" title="Ajouter une colonne" aria-label="Ajouter une colonne">＋</button>${folded(s)?'':`<button class="btn s r" data-a="fold" data-s="${s.id}" title="Replier la séance">▾ Replier</button>`}<button class="btn s r ico" data-a="smenu" data-s="${s.id}" title="Date, intitulé, annulation de la séance" aria-label="Options de la séance">⋯</button></span></b><small>${s.annulee?'Annulée '+esc(s.motif||''):esc(s.titre||'')}</small></div></th>`).join('')
   +`</tr><tr class="r2">`
   +c.seances.map(s=>folded(s)||!s.cols.length?`<th class="sg${s.date>today()?' fut':''}">${folded(s)?`<span class="fold">${s.annulee?'annulée':s.date>today()?'à venir':hasData(c,s)?'repliée':'non saisie'}</span><button class="btn s fd" data-a="fold" data-s="${s.id}" title="Afficher les colonnes de la séance">▸ Déplier</button>`:`<button class="ch add" data-a="addcol" data-s="${s.id}">＋</button>`}</th>`
    :s.cols.map((col,j)=>`<th class="${j?'':'sg'}${MARK.includes(col.type)?' mk':' cv'}"><button class="ch" data-a="col" data-s="${s.id}" data-c="${col.id}" title="Modifier la colonne"><span class="ci">${T(col).i}</span>${esc(col.nom)}${col.type==='conv'&&convNew(col)?' <span title="Version plus récente dans MultiConvert">🆕</span>':''}<small><span class="code">${col.code}</span>${MARK.includes(col.type)?'':' '+esc(col.cat)}</small></button>${col.type==='appel'?`<br><button class="btn s b" data-a="allp" data-c="${col.id}">Tous P</button>`:''}</th>`).join('')).join('')
@@ -1227,7 +1230,8 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
   if(a==='lanc')return lancModal(col,b.dataset.e);
   if(a==='appb')return abModal(col,b.dataset.e);
  if(a==='pal')return palOpen(b,c,col);
- if(a==='addcol')return colModal(s);if(a==='col')return colModal(s,col);if(a==='smenu')return seanceModal(s);
+ if(a==='addcol')return colModal(s);
+ if(a==='addel')return addEleve();if(a==='col')return colModal(s,col);if(a==='smenu')return seanceModal(s);
  if(a==='fold'){s.fold=!folded(s);save();return render()}
  if(a==='allp'){pupils().forEach(p=>{if(!raw(c,col,p.id))setVal(p.id,col.id,'P')});return render()}
  if(a==='cyc'||a==='tog'){const eid=b.dataset.e,v=raw(c,col,eid);
@@ -1240,6 +1244,19 @@ $('#view').addEventListener('change',e=>{const b=e.target.closest('[data-a]');if
    if(b.value.trim()&&v==null){b.style.borderColor='var(--ko)';if(col.type==='temps'){$('#st').style.color='var(--ko)';$('#st').textContent=isCC(col)?`⚠ « ${b.value.trim()} » : temps non reconnu. Format vitesse : secondes et centièmes (5,66 · 5:66 · 5"66) ou 1:05,34 pour 1 min 05 s 34.`:`⚠ « ${b.value.trim()} » : temps non reconnu. Après « : », les secondes vont de 00 à 59 (6:05). Pour 5 s 66 centièmes, tapez 5,66 ou 5"66, ou réglez la colonne au format « Vitesse ».`}return}if(col.type==='temps')$('#st').textContent='';b.style.borderColor='';setVal(b.dataset.e,col.id,v);if(col.type==='vma'){const sm=b.parentElement.querySelector('small');if(sm)sm.textContent=fmt(col,vmaOf(c,col,b.dataset.e))}
    if(v!=null)b.value=col.type==='temps'?fmtTC(col,v):String(v).replace('.',',');mcSend(c,col,b.dataset.e,v)}}
  refreshLive()});
+/* Ajout d'un élève depuis SuiviProf : enregistré dans la base MesAppsEPS (partagée avec le portail) */
+function addEleve(){const cl=S.classe;if(!cl)return;const reel=E.some(e=>e.classe===cl),grp=!reel&&E.some(e=>grpOf(e).includes(cl)),vraies=[...new Set(E.map(e=>e.classe).filter(Boolean))].sort(cmpCl);
+ modal(`<h3>➕ Ajouter un élève · ${esc(cl)}</h3><form id="fe"><div class="bar" style="align-items:flex-end"><label style="flex:1;min-width:150px">Nom<input name="nom" required autocomplete="off"></label><label style="flex:1;min-width:150px">Prénom<input name="prenom" required autocomplete="off"></label></div>
+ <div class="bar" style="align-items:flex-end"><label>Sexe<select name="sexe"><option value="">—</option><option value="F">Fille</option><option value="G">Garçon</option></select></label><label>Date de naissance (facultatif)<input name="naissance" type="date"></label>
+ ${grp?`<label>Classe de l'élève<input name="classe" list="dlcl" required placeholder="ex. 1MCVA_1"><datalist id="dlcl">${vraies.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>`:''}</div>
+ <p class="help">${grp?`« ${esc(cl)} » est un groupe : l'élève y sera ajouté en plus de sa classe. `:''}L'élève est enregistré dans la base MesAppsEPS de cet appareil : il apparaît aussi dans le portail et dans les autres applis.</p><p class="msg" id="fem"></p>
+ <div class="bar"><span class="sp"></span><button type="button" class="btn r" data-m="close">Annuler</button><button class="btn">Ajouter</button></div></form>`,m=>{const f=m.querySelector('#fe');f.nom.focus();
+  f.onsubmit=async ev=>{ev.preventDefault();const nom=f.nom.value.trim(),prenom=f.prenom.value.trim(),classe=grp?f.classe.value.trim():cl;if(!nom||!prenom||!classe)return;
+   if(E.some(e=>e.nom.toUpperCase()===nom.toUpperCase()&&e.prenom.toUpperCase()===prenom.toUpperCase()&&inCl(e,cl))){m.querySelector('#fem').innerHTML='<b style="color:var(--ko)">Cet élève est déjà dans la liste.</b>';return}
+   try{const o={nom:nom.toUpperCase(),prenom,classe,sexe:f.sexe.value,naissance:f.naissance.value?f.naissance.value.split('-').reverse().join('/'):''};
+    if(grp){const p=E.find(e=>e.nom.toUpperCase()===o.nom&&e.prenom.toUpperCase()===prenom.toUpperCase()&&e.classe===classe);o.groupes=[...new Set([...(p?grpOf(p):[]),cl])]}
+    await EPS.putEleve(o);E=await EPS.all();close();render();const st=$('#st');st.style.color='var(--ok)';st.textContent=`✅ ${o.nom} ${prenom} ajouté(e) à ${cl} (et dans MesAppsEPS)`}
+   catch(x){m.querySelector('#fem').innerHTML='<b style="color:var(--ko)">❌ '+esc(x.message)+'</b>'}}})}
 /* Palette (couleur / icône) : petite fenêtre sous la case touchée ; ✕ efface */
 function palOpen(b,c,col){palClose();const eid=b.dataset.e,ic=col.type==='icone',L=ic?icoList(col):coulList(col),v=raw(c,col,eid);
  const P=document.createElement('div');P.id='pal';P.innerHTML=L.map(x=>{const k=coulOf(x);return ic?`<button data-pv="${esc(x)}" class="${x===v?'on':''}" title="${esc(x)}">${esc(x)}</button>`:`<button data-pv="${x}" class="pc${x===v?' on':''}" title="${x}" style="background:${k[1]};${x==='blanc'?'border-color:#9aa':''}"></button>`}).join('')+`<button data-pv="" class="px" title="Effacer">✕</button>`;

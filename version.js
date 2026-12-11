@@ -1,1 +1,1 @@
-const APP_VERSION="0.23.3"; // ← seul endroit à modifier pour changer la version (cache hors ligne + détection des mises à jour)
+const APP_VERSION="0.24.0"; // ← seul endroit à modifier pour changer la version (cache hors ligne + détection des mises à jour)

@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.24.0",
+    "date": "2026-12-07",
+    "items": [
+      "Quatre nouveaux types de colonne (bouton « + » d'une séance) : 🎨 Couleur (10 couleurs fixes : bleu, vert, jaune, rouge, violet, blanc, noir, orange, rose, marron — choix des couleurs proposées, touchez la case pour choisir ; peut remplacer la colonne Équipe), 📶 Niveau (liste de niveaux, modèles proposés : 1 à 4, Débutant → Expert…), 😀 Icônes (émojis au choix) et 🫀 VMA en km/h calculée automatiquement (demi-Cooper, Cooper, Luc Léger, VAMEVAL, distance en un temps donné, temps sur une distance, ou VMA saisie), à partir de la mesure saisie dans la colonne ou d'une autre colonne du cycle."
+    ]
+  },
+  {
     "v": "0.23.3",
     "date": "2026-12-11",
     "items": [

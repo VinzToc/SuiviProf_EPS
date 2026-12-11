@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.25.1",
+    "date": "2026-12-07",
+    "items": [
+      "Correction de l'en-tête des séances sur téléphone : à l'ouverture, la séance du jour s'affiche exactement à droite des colonnes Élève / Classe (plus de boutons à moitié cachés de la séance précédente), et ses boutons ＋ ▾ ⋯ passent sous la date pour rester entièrement visibles."
+    ]
+  },
+  {
     "v": "0.25.0",
     "date": "2026-12-07",
     "items": [

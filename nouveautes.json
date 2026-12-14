@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.25.2",
+    "date": "2026-12-07",
+    "items": [
+      "Menu du bas plus visible : chaque onglet a sa couleur (Carnet bleu, Bilan vert, Organisation annuelle orange, Réglages violet), avec des icônes et des libellés plus grands ; l'onglet ouvert est plein, surélevé et souligné d'une barre lumineuse."
+    ]
+  },
+  {
     "v": "0.25.1",
     "date": "2026-12-07",
     "items": [

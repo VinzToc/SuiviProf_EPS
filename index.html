@@ -171,11 +171,15 @@ th.cur{box-shadow:inset 0 -3px 0 var(--c1)}th.sh.cur.fut{box-shadow:inset 0 -3px
 :root{--w0:128px;--w1:56px}.bil{--w0:150px}header{padding:10px}h1{font-size:1.1rem}.hide-s{display:none}.show-s{display:inline}.grid{max-height:calc(100vh - 235px)}}
 /* menu bas */
 main{padding-bottom:96px!important}
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:rgba(4,20,36,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--bd);box-shadow:0 -6px 20px #0008}
-.bnav button{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:14px;padding:6px 4px;background:none;color:var(--mut);font:inherit;font-size:.74rem;font-weight:800;cursor:pointer;min-height:54px;line-height:1.1;text-align:center}
-.bnav button b{font-size:1.3rem;line-height:1}
-.bnav button.on{color:#fff;background:linear-gradient(135deg,rgba(25,118,210,.6),rgba(22,179,168,.55) 60%,rgba(52,199,89,.5))}
-.bnav button:not(.on):hover{color:var(--tx);background:rgba(255,255,255,.06)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(4,20,36,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:2px solid rgba(255,255,255,.14);box-shadow:0 -8px 24px #000a}
+/* chaque onglet a sa couleur, toujours visible ; l'onglet actif est plein, surélevé, avec une barre lumineuse */
+.bnav button{--c:#1e88e5;flex:1;max-width:210px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid color-mix(in srgb,var(--c) 70%,transparent);border-radius:16px;padding:7px 4px;background:color-mix(in srgb,var(--c) 22%,transparent);color:#fff;font:inherit;font-size:.82rem;font-weight:900;letter-spacing:.01em;cursor:pointer;min-height:62px;line-height:1.1;text-align:center;opacity:.82;transition:transform .15s,opacity .15s,background .15s}
+.bnav button b{font-size:1.65rem;line-height:1;filter:drop-shadow(0 2px 3px #0008)}
+.bnav [data-nav=carnet]{--c:#1e88e5}.bnav [data-nav=bilan]{--c:#22b35e}.bnav [data-nav=org]{--c:#f08c00}.bnav [data-nav=set]{--c:#9c5cf0}
+.bnav button.on{opacity:1;background:var(--c);border-color:#fff;transform:translateY(-4px);box-shadow:0 6px 18px color-mix(in srgb,var(--c) 70%,transparent),0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
+.bnav button.on::before{content:'';position:absolute;top:-9px;left:25%;right:25%;height:4px;border-radius:4px;background:#fff;box-shadow:0 0 10px #fff}
+.bnav button:not(.on):hover{opacity:1;background:color-mix(in srgb,var(--c) 38%,transparent)}
+@media(max-width:600px){.bnav{gap:5px;padding-left:6px;padding-right:6px}.bnav button{font-size:.72rem;min-height:58px;border-radius:13px}.bnav button b{font-size:1.45rem}}
 .ocl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .ocl button{border:1.5px solid var(--bd);border-radius:20px;padding:6px 14px;background:rgba(255,255,255,.05);color:var(--tx);font:inherit;font-weight:800;cursor:pointer;min-height:38px}
 .ocl button.on{border-color:transparent;background:linear-gradient(135deg,#1976d2,#16b3a8 60%,#34c759);color:#fff}

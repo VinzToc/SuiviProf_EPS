@@ -1,9 +1,16 @@
 [
   {
-    "v": "0.25.2",
+    "v": "0.25.3",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "0.25.2",
+    "date": "2026-12-07",
+    "items": [
+      "Menu du bas plus visible : chaque onglet a sa couleur (Carnet bleu, Bilan vert, Organisation annuelle orange, Réglages violet), avec des icônes et des libellés plus grands ; l'onglet ouvert est plein, surélevé et souligné d'une barre lumineuse."
     ]
   },
   {

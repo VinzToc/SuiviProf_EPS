@@ -369,8 +369,17 @@ async function vacNet(){const o=O(),y=+o.debut.slice(0,4),z=o.zone==='Corse'?'Co
  const L=[...m.values()].sort((a,b)=>a.du.localeCompare(b.du));if(!L.length)throw new Error('aucune donnée pour cette zone');return L}
 let FOC=null,AUTO=true;
 /* Séance du jour, sinon prochaine séance ; en fin d'année (plus aucune séance à venir) : dernière séance passée */
-function focusSeance(K){const d=today();let nx=null,pv=null;for(const c of K.cycles)for(const s of c.seances){if(s.annulee)continue;const k=s.date+(s.heure||'');
+function focusSeance(K){const d=today(),sl=nowSlot();if(sl&&sl.cl===S.classe)for(const c of K.cycles)for(const s of c.seances)if(!s.annulee&&s.date===d&&s.cren===sl.id)return{c,s};
+ let nx=null,pv=null;for(const c of K.cycles)for(const s of c.seances){if(s.annulee)continue;const k=s.date+(s.heure||'');
   if(s.date>=d){if(!nx||k<nx.k)nx={k,c,s}}else if(!pv||k>pv.k)pv={k,c,s}}return nx||pv}
+/* Créneau d'EPS en cours (ou qui commence dans les 15 min) d'après l'emploi du temps ; un cours en cours prime sur le suivant */
+function nowSlot(n=new Date()){const d=iso(n),t=n.getHours()*60+n.getMinutes(),mn=h=>{const[a,b]=String(h||'').split(':').map(Number);return a*60+b};let best=null;
+ for(const cl of allCls()){if(off(d,cl))continue;for(const x of CO(cl).cren){if(+x.jour!==dow(d)||(x.sem!=='AB'&&wk(d)!==x.sem))continue;const a=mn(x.hd),b=mn(x.hf);if(!(t>=a-15&&t<b))continue;const sc=t>=a?0:a-t;if(!best||sc<best.sc)best={sc,cl,id:x.id}}}
+ return best}
+let NOWK='';
+/* Sélectionne la classe du créneau, une seule fois par créneau (un changement de classe à la main n'est pas écrasé) */
+function nowGo(){if(!E.length)return false;const sl=nowSlot(),k=sl?today()+'|'+sl.cl+'|'+sl.id:'';if(!sl||k===NOWK)return false;NOWK=k;S.classe=sl.cl;AUTO=true;return true}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||S.view||!$('#ov').hidden)return;const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select'))return;if(nowGo()){save();render()}});
 const folded=(s,c=cy())=>s.fold!=null?s.fold:s.id!==FOC&&(!!s.annulee||s.date>today()||(s.date<today()&&!hasData(c,s)));
 const done=s=>!s.annulee&&s.date<=today();
 const crLab=c=>`${JOURS[c.jour]} ${c.hd}–${c.hf}${c.sem==='AB'?'':' · sem. '+c.sem}${c.lieu?' · '+c.lieu:''}`;
@@ -1305,7 +1314,7 @@ $('#fList').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if
 $('#fJson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());const msg=restaurerCarnet(j);close();render();$('#st').style.color='var(--ok)';$('#st').textContent='✅ Carnet restauré.'+msg}catch(x){const m=$('#sm')||$('#st');if(m)m.textContent='❌ '+x.message}};
 
 $('#apsaL').innerHTML=Object.keys(APSA).map(a=>`<option value="${esc(a)}">`).join('');
-(async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}try{E=await EPS.all()}catch(x){E=[]}S.view='';ceSyncGrids();if(ctSyncAll())save();render();bakBadge();autoInit()})();
+(async()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}try{E=await EPS.all()}catch(x){E=[]}S.view='';ceSyncGrids();if(ctSyncAll())save();nowGo();render();bakBadge();autoInit()})();
 if('serviceWorker'in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

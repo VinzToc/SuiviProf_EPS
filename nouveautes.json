@@ -1,9 +1,16 @@
 [
   {
-    "v": "0.25.3",
+    "v": "0.25.4",
     "date": "2026-12-09",
     "items": [
       "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "0.25.3",
+    "date": "2026-12-17",
+    "items": [
+      "Ouverture sur le cours en cours : selon l'heure et les créneaux de l'Organisation annuelle (semaines A/B comprises), l'application se place directement sur la classe et la séance du créneau, ou sur le cours qui commence dans les 15 minutes."
     ]
   },
   {

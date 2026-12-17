@@ -1,5 +1,12 @@
 [
   {
+    "v": "0.25.3",
+    "date": "2026-12-17",
+    "items": [
+      "Ouverture sur le cours en cours : selon l'heure et les créneaux de l'Organisation annuelle (semaines A/B comprises), l'application se place directement sur la classe et la séance du créneau, ou sur le cours qui commence dans les 15 minutes."
+    ]
+  },
+  {
     "v": "0.25.2",
     "date": "2026-12-07",
     "items": [
